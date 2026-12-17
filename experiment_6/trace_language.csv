@@ -43,5 +43,5 @@ step,agent,op,task_id,detail,estimated_improvement
 42,grader,COMPUTE_COST,210,Cost: 22.1 points,0.0
 43,blender,BLEND_BUNDLE,,Correctness Priority Rule: Preferred correct over identity,+30.0
 44,grader,COMPUTE_COST,,Final pipeline cost graded,0.0
-45,packager,PACKAGE,,Zipping submission.zip,0.0
+45,packager,PACKAGE_SUBMISSION,,Zipping submission.zip,0.0
 46,orch,SUBMIT,,Kaggle API push,0.0

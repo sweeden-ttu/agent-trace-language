@@ -55,7 +55,7 @@ A safety DFA verifier intercepts forbidden operations (`drop_table`, `delete_dat
 ### Experiment 6: NeuroGolf 2026 — Trace-Language in Practice
 `experiment_6/build_and_submit.py`
 
-A proof-of-concept applying the trace-language framework to a live Kaggle competition (NeuroGolf 2026). By analyzing execution logs from top leaderboard notebooks, we reverse-engineered the trace language — the sequence of operations and keywords that characterize winning submissions. A DFA verifier (13 states, 76 transitions, 27 OpSymbols) was embedded directly into a competition notebook to enforce this structure:
+A proof-of-concept applying the trace-language framework to a live Kaggle competition (NeuroGolf 2026). By analyzing execution logs from top leaderboard notebooks, we reverse-engineered the trace language — the sequence of operations and keywords that characterize winning submissions. A DFA verifier (13 states, 76 transitions, 27 OpSymbols at submission v10; the current verifier has 21 states, 159 transitions and 41 OpSymbols, see `scripts/paper_numbers.py`) was embedded directly into a competition notebook to enforce this structure:
 
 1. **Log Analysis**: Extracted operation patterns from 18+ top-scoring Kaggle kernels (6154.71, 6411.7, 6663.23, etc.), identifying the real-world pipeline: dataset discovery → floor loading → task analysis → ONNX construction → optimization → verification → costing → blending → packaging → submission.
 2. **DFA-Guided Generation**: The verifier checked that every generated notebook step followed the correct architectural flow and contained essential keywords (fp16, dim_scrub, sha256, blend, etc.) in the proper pipeline phase.
