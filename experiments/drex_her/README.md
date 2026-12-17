@@ -105,3 +105,12 @@ python -m pytest -q tests
 beside the unchanged monitor 1, and section 4b writing `drex_her_examples.jsonl`. `RUNS` plays levels 5, 6, 7 (seed 0)
 and 7 (seed 1). Every code cell except Setup and the inference-server cell was dry-run against a stub game and a
 random model; it has not run on Kaggle yet.
+
+### Experiment 8: mode-switched adapters trained with Adam
+
+Section 2c adds `AdapterAgent`: a three-state automaton over outcome symbols (START, PLAY, STUCK) selects one of three
+low-rank adapters (rank 4, logit offset per option from the 16-dim screen embedding, added to Drex's log-probs).
+Each adapter trains online with Adam on hindsight examples taken in its mode; mode changes are trace symbols
+(`MODE_*`). It also stops counting novelty as progress in games where more than 80% of the first 10 inputs give a
+new screen (Asteroid Capitalist's moving background in the level-7 run). `RUNS` = levels 7 and 8, 90 s per game.
+Dry-run only against a stub game.
