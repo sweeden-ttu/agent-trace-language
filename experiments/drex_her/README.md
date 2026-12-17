@@ -123,3 +123,12 @@ in the state line ("Stuck: these inputs did nothing on this screen and are not o
 over what is left is raised to `STUCK_TEMP` 1.0, plus `STUCK_TEMP_STEP` 0.25 per further STUCK turn, capped at 1.5.
 Each mask turn emits `COACH_MASK` (alphabet now 43 symbols). The level-8 adapters learn from Drex's unmasked reply.
 Dry-run only: 641 of 904 coached decisions were masked against the stub game.
+
+### Ablation matrix (A0 to C1)
+
+Section 3 now plays nine configs: single-factor changes from A0 (level 7) and B0 (level 8), switching the STUCK
+mask, macro mining, the novelty guard (moved into the level-7 coach) and `ADAPTER_STEPS` (0, 1, 4, 8), with
+`SEEDS = (0, 1, 2)` shared by every config, seeds as the outer loop, 90 s per game (about 2.7 h of play).
+Section 4c writes `ablation_metrics.csv`, paired deltas by (game, seed) in `ablation_deltas.csv` and
+`ablation_delta_summary.csv`, and `ablation_effects.png`. Sanity check in the stub dry-run: B1 (0 Adam steps)
+reproduces A0 exactly and C1 reproduces A3, as they should with untrained adapters.
