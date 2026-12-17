@@ -114,3 +114,12 @@ Each adapter trains online with Adam on hindsight examples taken in its mode; mo
 (`MODE_*`). It also stops counting novelty as progress in games where more than 80% of the first 10 inputs give a
 new screen (Asteroid Capitalist's moving background in the level-7 run). `RUNS` = levels 7 and 8, 90 s per game.
 Dry-run only against a stub game.
+
+### STUCK mask (levels 7 and 8)
+
+When the observer reports STUCK, the coach records which inputs did nothing on that screen. Before Drex is asked
+again, those inputs are masked out of its reply (probabilities zeroed and renormalised, never all of them) and named
+in the state line ("Stuck: these inputs did nothing on this screen and are not offered now: ..."), and temperature
+over what is left is raised to `STUCK_TEMP` 1.0, plus `STUCK_TEMP_STEP` 0.25 per further STUCK turn, capped at 1.5.
+Each mask turn emits `COACH_MASK` (alphabet now 43 symbols). The level-8 adapters learn from Drex's unmasked reply.
+Dry-run only: 641 of 904 coached decisions were masked against the stub game.
