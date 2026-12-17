@@ -1,0 +1,583 @@
+{
+ "version": "gga-dm-trace-monitor-1",
+ "alphabet": [
+  "GAME_START",
+  "GAME_END",
+  "GAME_ABORT",
+  "QUESTION",
+  "CALL",
+  "CALL_ERR",
+  "REPLY_OK",
+  "REPLY_BAD",
+  "LATE",
+  "PICK_TOP",
+  "PICK_SAMPLED",
+  "SKIP",
+  "ACT_WAIT",
+  "ACT_HOLD",
+  "ACT_TAP",
+  "ACT_CLICK",
+  "ACT_FIRE",
+  "ACT_DRAG",
+  "ACT_MACRO",
+  "ACCEPTED",
+  "REFUSED",
+  "REFUSED_RUN",
+  "AFTER_END"
+ ],
+ "event_serialization": "drex_event_trace.csv: one row per event; the trace of (seed, game) is its symbol column in position order",
+ "keywords": [
+  {
+   "id": 0,
+   "symbols": [
+    "GAME_START"
+   ],
+   "kind": "required",
+   "category_or_name": "start"
+  },
+  {
+   "id": 1,
+   "symbols": [
+    "QUESTION",
+    "CALL"
+   ],
+   "kind": "required",
+   "category_or_name": "question"
+  },
+  {
+   "id": 2,
+   "symbols": [
+    "CALL",
+    "REPLY_OK"
+   ],
+   "kind": "required",
+   "category_or_name": "reply"
+  },
+  {
+   "id": 3,
+   "symbols": [
+    "ACCEPTED"
+   ],
+   "kind": "required",
+   "category_or_name": "action"
+  },
+  {
+   "id": 4,
+   "symbols": [
+    "GAME_END"
+   ],
+   "kind": "required",
+   "category_or_name": "end"
+  },
+  {
+   "id": 5,
+   "symbols": [
+    "CALL_ERR"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "CALL_ERR"
+  },
+  {
+   "id": 6,
+   "symbols": [
+    "REPLY_BAD"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "REPLY_BAD"
+  },
+  {
+   "id": 7,
+   "symbols": [
+    "LATE"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "LATE"
+  },
+  {
+   "id": 8,
+   "symbols": [
+    "REPLY_OK",
+    "CALL"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "REPLY_OK CALL"
+  },
+  {
+   "id": 9,
+   "symbols": [
+    "GAME_END",
+    "CALL"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "GAME_END CALL"
+  },
+  {
+   "id": 10,
+   "symbols": [
+    "GAME_ABORT"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "GAME_ABORT"
+  },
+  {
+   "id": 11,
+   "symbols": [
+    "REFUSED_RUN"
+   ],
+   "kind": "forbidden",
+   "category_or_name": "REFUSED_RUN"
+  }
+ ],
+ "required_categories": [
+  "start",
+  "question",
+  "reply",
+  "action",
+  "end"
+ ],
+ "policy": "accept a completed trace iff every required category has at least one match and no forbidden keyword has a match; the monitor reads traces and never changes the agent",
+ "reply_limit_s": 90.0,
+ "matcher_states": 16,
+ "monitor_state_bound": 1024,
+ "start_state": 0,
+ "transition_table": [
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   3,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   5,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   5,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   12,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   13,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   12,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   5,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   5,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ],
+  [
+   1,
+   7,
+   14,
+   2,
+   4,
+   8,
+   11,
+   9,
+   10,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0,
+   15,
+   0
+  ]
+ ],
+ "outputs": {
+  "1": [
+   0
+  ],
+  "3": [
+   1
+  ],
+  "5": [
+   2
+  ],
+  "6": [
+   3
+  ],
+  "7": [
+   4
+  ],
+  "8": [
+   5
+  ],
+  "9": [
+   6
+  ],
+  "10": [
+   7
+  ],
+  "12": [
+   8
+  ],
+  "13": [
+   9
+  ],
+  "14": [
+   10
+  ],
+  "15": [
+   11
+  ]
+ }
+}

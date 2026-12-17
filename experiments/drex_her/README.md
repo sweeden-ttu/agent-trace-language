@@ -149,3 +149,12 @@ trace and asserts that its state matches a plain keyword search after every even
 
 Once HudScore reads the score from the screen, Drex's state gets a `Score:` line each turn: it went up after the last
 input, or no points for the last N inputs. This aligns the brief ("maximise the score") with what the coach tracks.
+
+### Tests use live play only
+
+`tests/test_drex_her.py` has no hand-written event sequences. Its fixtures are the Kaggle v2 run's own outputs
+(`tests/fixtures/v2_*`: call and decision log without probability vectors, the event traces `events_of` wrote, the
+monitor config and the monitor's recorded verdicts). The tests check that the monitor reproduces Kaggle's 8 verdicts
+and matches a plain keyword search on every live trace, that trainer edits are guarded and act on live traces, that
+the enhancer's outcome symbols follow the live observations, and that the coach escalates on the live droughts.
+Run with `python -m pytest experiments/drex_her/tests`.
