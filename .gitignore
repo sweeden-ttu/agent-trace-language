@@ -33,3 +33,11 @@ screenshot.png
 
 # Ignore duplicate submission.zip in experiment_6
 /experiment_6/submission.zip
+
+# LaTeX build products for the AAAI paper
+paper/aaai/*.aux
+paper/aaai/*.bbl
+paper/aaai/*.blg
+paper/aaai/*.log
+paper/aaai/*.out
+paper/aaai/*.pdf
