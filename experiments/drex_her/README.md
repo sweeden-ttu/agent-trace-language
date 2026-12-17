@@ -144,3 +144,8 @@ changes in 16 frames and Blarglike's Score 1 -> 2 were detected with no false ch
 
 Section 4 no longer tests the monitor on hand-written traces. It runs the automaton event by event over every play
 trace and asserts that its state matches a plain keyword search after every event.
+
+### Score line in Drex's state
+
+Once HudScore reads the score from the screen, Drex's state gets a `Score:` line each turn: it went up after the last
+input, or no points for the last N inputs. This aligns the brief ("maximise the score") with what the coach tracks.
