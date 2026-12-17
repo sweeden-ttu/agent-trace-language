@@ -132,3 +132,15 @@ mask, macro mining, the novelty guard (moved into the level-7 coach) and `ADAPTE
 Section 4c writes `ablation_metrics.csv`, paired deltas by (game, seed) in `ablation_deltas.csv` and
 `ablation_delta_summary.csv`, and `ablation_effects.png`. Sanity check in the stub dry-run: B1 (0 Adam steps)
 reproduces A0 exactly and C1 reproduces A3, as they should with untrained adapters.
+
+### Score from the screen (HudScore) and live-only monitor checks
+
+The observations carry no score, so section 2b reads it from the frame with glyph templates rendered from matplotlib's
+DejaVu fonts (no OCR engine, works offline). The four public games use fixed regions (`HUD_REGIONS`); other games are
+searched for a number labelled like a score. A field arms after two frames in a row show a number, scene cuts
+re-baseline it, and a change in the field's glyphs is SCORE_UP (or SCORE_DOWN). Arming emits `SCORE_SEEN` (alphabet
+44) and switches the coach's progress signal and goal to points. Checked on v2 frames: Asteroid Capitalist's 10 money
+changes in 16 frames and Blarglike's Score 1 -> 2 were detected with no false changes.
+
+Section 4 no longer tests the monitor on hand-written traces. It runs the automaton event by event over every play
+trace and asserts that its state matches a plain keyword search after every event.
