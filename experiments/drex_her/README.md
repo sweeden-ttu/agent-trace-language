@@ -97,3 +97,11 @@ The option grammar sentences Drex needs to parse labels are locked; only the str
 python replay_v2.py drex_calls.jsonl drex_monitor.json out/   # enhanced_trace.csv, her_examples.jsonl, coach_events.csv
 python -m pytest -q tests
 ```
+
+## Kaggle notebook (Experiment 7)
+
+`notebook/gga-dm-e05-drex-call-log.ipynb` is version 4 of the Kaggle kernel with the coach wired in: section 2b
+(`CoachedAgent`, `OutcomeObserver`), outcome symbols recorded for every level in the play loop, a progress monitor
+beside the unchanged monitor 1, and section 4b writing `drex_her_examples.jsonl`. `RUNS` plays levels 5, 6, 7 (seed 0)
+and 7 (seed 1). Every code cell except Setup and the inference-server cell was dry-run against a stub game and a
+random model; it has not run on Kaggle yet.
