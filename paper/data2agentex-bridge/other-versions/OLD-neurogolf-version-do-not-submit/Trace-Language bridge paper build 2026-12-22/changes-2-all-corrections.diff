@@ -1,0 +1,1309 @@
+diff --git a/paper/aaai/main.tex b/paper/aaai/main.tex
+index 8c4608e..8ef01bd 100644
+--- a/paper/aaai/main.tex
++++ b/paper/aaai/main.tex
+@@ -5,18 +5,20 @@
+ %   Goal-Driven Producers Guarded by Regular Verifiers
+ %
+ % Build (needs aaai2027.sty and aaai2027.bst from the official author kit,
+-% https://aaai.org/authorkit27/, copied into this folder):
+-%   python ../../scripts/paper_numbers.py     # regenerates numbers.tex
+-%   pdflatex main && bibtex main && pdflatex main && pdflatex main
++% https://aaai.org/authorkit27/, copied into this folder). For the
++% anonymous upload run every pdflatex pass like this, so that no dates,
++% pdfTeX banner or file ID are written into the PDF:
++%   P='\pdfinfoomitdate=1 \pdfsuppressptexinfo=-1 \pdftrailerid{} \input{main}'
++%   pdflatex "$P" && bibtex main && pdflatex "$P" && pdflatex "$P"
++% Then check that `pdfinfo main.pdf` shows no CreationDate line.
++% Do not rerun ../../scripts/paper_numbers.py before the upload: it
++% rewrites numbers.tex, and its timing values depend on the machine.
+ %
+ % Follows the AAAI kit rules: no hyperref, geometry, fullpage, or manual
+ % spacing changes; author-year citations through natbib.
+ %==========================================================================
+ \documentclass[letterpaper]{article}
+-\usepackage[submission]{aaai2027}  % official AAAI-27 style file
+-\usepackage{times}
+-\usepackage{helvet}
+-\usepackage{courier}
++\usepackage[submission]{aaai2027}  % official AAAI-27 style file (loads the text fonts itself)
+ \usepackage[hyphens]{url}
+ \usepackage{graphicx}
+ \urlstyle{rm}
+@@ -24,16 +26,16 @@
+ \usepackage{natbib}
+ \usepackage{caption}
+ \frenchspacing
+-\setlength{\pdfpagewidth}{8.5in}
+-\setlength{\pdfpageheight}{11in}
+ \usepackage{amsmath,amssymb}
+ \usepackage{amsthm}
+ \usepackage{booktabs}
+-\usepackage{newfloat}
+-\DeclareFloatingEnvironment[name=Algorithm,placement=tb]{algofloat}
++\usepackage{algorithm}
++\usepackage{algorithmic}
++% Caption style for the algorithm float, copied from the kit's template.
++\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off}
+ 
+ \pdfinfo{
+-/TemplateVersion (2027.1)
++/TemplateVersion (2027.2)
+ }
+ 
+ \setcounter{secnumdepth}{2}
+@@ -54,7 +56,7 @@
+ \newcommand{\V}{\mathcal{V}}
+ \newcommand{\A}{\mathcal{A}}
+ \newcommand{\Lang}{\mathcal{L}}
+-\newcommand{\op}[1]{{\small\textsf{#1}}}
++\newcommand{\op}[1]{\mbox{\textsf{#1}}}
+ \newcommand{\Pref}{\mathrm{Pref}}
+ 
+ \title{A Trace-Language Theory of Agents:\\
+@@ -63,34 +65,40 @@ Goal-Driven Producers Guarded by Regular Verifiers}
+ \affiliations{}
+ 
+ \begin{document}
+-\sloppy
+ \maketitle
+ 
+ %--------------------------------------------------------------------------
+ \begin{abstract}
+ Recent work asks whether LLM agents are ``just automata'' and maps agent
+ memory architectures onto the Chomsky hierarchy. We ask the follow-on
+-engineering question: when an unrestricted goal-driven agent is paired
+-with a deliberately weak verifier, what does the verifier's class
+-guarantee about the composed system? We identify an agent with its
+-\emph{trace language}, the set of strings of effectful operations it can
+-emit, and study a guarded loop in which a deterministic finite automaton
+-(DFA) admits, rejects and feeds back on each proposed operation. Three
++engineering question: when an unrestricted goal-driven agent (a
++generator $\G$) is paired with a deliberately weak verifier $\V$, what
++does the verifier's class guarantee about the composed system? We
++identify an agent with its \emph{trace language}, the set of strings of
++effectful operations its accepting runs can emit, and study a guarded
++loop in which a
++deterministic finite automaton (DFA) admits or rejects each operation
++the agent proposes and reports each rejection back to it. Three
+ results follow. First, the regular guard gives guarantees that do not
+ depend on the generator's class: every committed prefix can still be
+-completed to an accepted trace, every returned trace is accepted, and
+-monitoring costs $O(1)$ per symbol. Second, the guard does \emph{not}
+-make membership in the composed language decidable, contrary to a common
+-reading of the closure of each Chomsky class under regular intersection.
++extended to a trace the verifier accepts, every returned trace is
++accepted by the verifier, and monitoring costs $O(1)$ per symbol.
++Second, the guard does \emph{not} make membership in the post-filtered
++language $L(\G)\cap L(\V)$ decidable, even though each Chomsky class is
++closed under
++intersection with a regular language.
+ Third, once rejections are fed back to the generator, the loop's output
+ need not lie in $L(\G)\cap L(\V)$ at all; post-filtering and feedback
+-are different compositions. We illustrate the framework on a released
+-case study, a \numDfaStates-state, \numDfaTransitions-transition
+-pipeline DFA guarding an ONNX-synthesis pipeline for the NeuroGolf
+-ARC-AGI competition. The released \numTraceSteps-step trace is accepted,
+-the verifier costs \numVerifyStepUs\,$\mu$s per symbol and scales
+-linearly, and we state plainly which parts of the case study are
+-evidence and which hold by construction.
++are different compositions. We illustrate the framework on a case
++study, a \numDfaStates-state, \numDfaTransitions-transition DFA written
++for an ONNX-synthesis pipeline built for the NeuroGolf ARC-AGI
++competition (the competition notebook embeds a smaller DFA of its own).
++A \numTraceSteps-step trace of the pipeline, written as a
++description rather than logged from a run, is accepted at a cost of
++\numVerifyStepUs\,$\mu$s per symbol, and a bare transition-lookup loop
++takes \numLinRatio{} times as long on a \numLinFactor-fold longer input.
++We state plainly which parts of
++the case study are evidence and which hold by construction.
+ \end{abstract}
+ 
+ %--------------------------------------------------------------------------
+@@ -101,72 +109,119 @@ calls tools, a planner delegates to sub-agents, a reviewer critiques.
+ Such descriptions admit neither a decision procedure nor a complexity
+ bound, so claims that an agent is ``verified'' are hard to falsify.
+ \citet{koohestani2025automata} recently proposed a remedy by equating
+-agent memory architectures with automata classes: reflex agents with
+-finite automata, hierarchical planners with pushdown automata, and agents
+-with unrestricted read/write memory with Turing machines. Their
++agent memory architectures with automata classes: simple reflex agents
++with finite automata, hierarchical task-decomposition agents with
++pushdown automata, and agents that use readable and writable memory for
++reflection with Turing machines. Their
+ \emph{right-sizing principle} asks designers to choose the weakest class
+ sufficient for the task.
+ 
+ We take that classification as given and ask a different question. In
+ practice the most capable component of an agent (an LLM in a tool loop)
+ is also the least analyzable, and the components we can analyze are
+-weak. \emph{If a goal-driven producer of arbitrary class is guarded by a
+-regular verifier, what exactly does the verifier's class buy?} The
++weak. \emph{If a goal-driven producer of arbitrary class (below, the
++generator) is guarded by a regular verifier, what exactly does the
++verifier's class buy?} The
+ question has the shape of Dijkstra's producer--consumer problem
+ \citep{dijkstra1968cooperating}, with Chomsky classes in place of buffer
+ discipline, and it is the question that runtime-verification and
+ shielding research answers for programs and reinforcement-learning
+-policies \citep{schneider2000enforceable,alshiekh2018shielding}.
++policies \citep{schneider2000enforceable,alshiekh2018shielding}. What we
++add is an account, in terms of trace languages, of what feeding
++rejections back to the generator does to the composed system
++(Section~\ref{sec:loop}).
+ 
+ \paragraph{Contributions.}
+ \begin{enumerate}
+ \item A minimal formalization of agents as \emph{trace languages} over a
+-finite alphabet of effectful operations, with a verified composition and
+-a feedback-driven \emph{guarded loop} (Sections~3--4).
++finite alphabet of effectful operations (cf.\ the probabilistic trace
++languages over perception--action pairs of
++\citealt{koohestani2026probabilistic}), with a post-filtered composition
++and a feedback-driven \emph{guarded loop}
++(Sections~\ref{sec:traces}--\ref{sec:loop}).
+ \item Guarantees of the guarded loop that hold regardless of the
+-generator's Chomsky class: prefix safety, output soundness, bounded
+-termination and constant per-symbol cost (Theorem~\ref{thm:loop}).
+-\item Two corrections to claims that the closure property is often taken
+-to support. Regular intersection preserves a generator's class but does
+-not make the composed language decidable (Proposition~\ref{prop:undec}).
++generator's Chomsky class: prefix safety, output soundness, a bound on
++generator queries and constant per-symbol cost (Theorem~\ref{thm:loop}).
++\item Two limits of the closure property. Regular intersection
++preserves a generator's class but does
++not make the post-filtered language $L(\G)\cap L(\V)$ decidable
++(Proposition~\ref{prop:undec}).
+ Feedback makes the loop a different agent, so its output can leave
+-$L(\G)\cap L(\V)$ (Proposition~\ref{prop:feedback}). We also show that
++$L(\G)\cap L(\V)$ (Proposition~\ref{prop:feedback}). We also recall that
+ projections of a trace language need not stay context-sensitive
+ (Remark~\ref{rem:projection}).
+-\item A released case study (pipeline DFA, start and realized traces,
+-and a script that regenerates every number in this paper) on the
+-NeuroGolf ONNX competition, with an explicit account of what it does and
+-does not show (Section~6).
++\item A case study (pipeline DFA, start and realized traces, and a
++script that regenerates every value in Table~\ref{tab:case} and every
++timing number in this paper) on the NeuroGolf ARC-AGI competition, with
++an explicit account of
++what it does and does not show (Section~\ref{sec:case}). The files are
++withheld during anonymous review.
+ \end{enumerate}
+ 
+-We make no claim that the case study demonstrates emergent agents or
+-improves task performance; Section~7 discusses the controlled
+-experiment those claims would require.
++We make no claim that the case study shows operations or agent roles
++emerging, or that the guard improves task performance;
++Section~\ref{sec:discussion} discusses the controlled experiment the
++latter claim would require.
++
++\paragraph{Why this matters for agent experience data.}
++In the case study a trace is a table with one row per step, holding an
++operation symbol such as \op{BUILD\_ONNX} or \op{SUBMIT} and the agent
++role (a free-text label) that issued it, and the verifier is an
++executable check whose DFA reads only the symbol column. This makes
++three data questions concrete: what a
++trace schema must record for such a check to mean something
++(Section~\ref{sec:discussion}); what an executable check guarantees
++that a model-based judge does not (Theorem~\ref{thm:loop},
++Table~\ref{tab:ladder}); and when a stored trace can serve as a
++regression test (checking the case-study trace against the alphabet
++exposed a mislabelled step, Section~\ref{sec:case}).
+ 
+ %--------------------------------------------------------------------------
+ \section{Related Work}
+ 
+ \paragraph{Agents and automata.}
+ \citet{koohestani2025automata} classify agents by memory architecture.
++A revised version \citep{koohestani2026probabilistic} recasts the
++classification in terms of probabilistic trace languages, whose support
++is regular, context-free or r.e.\ for bounded, stack-scoped or unbounded
++read/write memory, and lists as a future direction placing higher-power
++components behind monitored interfaces. We analyze one such composition.
+ Formal-LLM \citep{li2024formalllm} constrains an LLM planner with a
+ context-free grammar and a pushdown automaton, and grammar-constrained
+ decoding restricts token generation to a formal language
+ \citep{geng2023grammar}. These approaches constrain \emph{generation}
+ from the inside. We study the complementary case in which the generator
+ is a black box and a weaker device \emph{checks and feeds back} on its
+-emissions.
++emissions. In language generation, \citet{botta2025query} analyze the
++query complexity of constrained generation with a generator oracle and a
++process verifier that decides whether a prefix can be extended to a
++string satisfying the constraints; for a DFA verifier that decision is
++the dead-state test we use.
+ 
+ \paragraph{Runtime verification and enforcement.}
+-Security automata enforce exactly the safety properties a monitor can
+-observe \citep{schneider2000enforceable}. Edit automata extend
+-enforcement to truncation, insertion and suppression of actions
+-\citep{ligatti2005edit}. Runtime verification more broadly monitors
+-finite prefixes against temporal specifications
+-\citep{leucker2009brief}, with three-valued semantics for LTL on finite
+-traces \citep{bauer2011runtime}. Our guarded loop is a security
+-automaton with a retry channel. Its novelty lies in the analysis of
++Execution monitors that can only halt the monitored program can enforce
++only safety properties, and security automata specify such properties
++\citep{schneider2000enforceable}. Edit automata can also
++suppress and insert actions, whereas truncation automata can only
++terminate the monitored program \citep{ligatti2005edit}. Runtime
++verification more
++broadly monitors finite prefixes against temporal specifications
++\citep{leucker2009brief}, with three-valued semantics for linear
++temporal logic (LTL) on finite prefixes of infinite traces
++\citep{bauer2011runtime}. Supervisory control of discrete-event
++processes \citep{ramadge1987supervisory} describes the controlled
++process as the generator of a formal language and constructs a
++supervisor from a recognizer for a target language. Like a suppression
++automaton in the taxonomy of \citet{ligatti2005edit}, our guarded loop
++drops a rejected emission instead of halting; it adds a retry channel
++that reports each rejection to the generator, a response to violations
++that \citet[Sec.~4]{schneider2000enforceable} already discusses:
++notifying the target so that it can substitute another step. Its novelty
++lies in the
++analysis of
+ what the feedback channel does to the composed language, not in the
+-monitor.
++monitor or in the retry loop, which the tool-call gates discussed below
++also use.
+ 
+ \paragraph{Shields and reward machines.}
+ \citet{alshiekh2018shielding} synthesize a \emph{shield} that corrects
+@@ -174,16 +229,62 @@ unsafe actions of a learning agent with respect to a temporal-logic
+ specification. Reward machines expose task structure to an RL agent as
+ a finite automaton \citep{icarte2018reward}. Both assume a model of the
+ environment or an agent trained with the automaton. We assume neither:
+-the generator is an off-the-shelf LLM loop, and the only interface is
+-the operation symbol it emits.
++the generator is a black box, such as an off-the-shelf LLM loop, and
++the only interface is the operation symbol it emits.
+ 
+ \paragraph{Guardrails for LLM agents.}
+-GuardAgent uses a second LLM agent to check a target agent's actions
++GuardAgent uses a second LLM agent that turns safety requests into
++guardrail code and executes it to check a target agent's actions
+ \citep{xiang2025guardagent}. AgentSpec provides a domain-specific
+-language of runtime rules for LLM agents \citep{wang2025agentspec}. Our
+-contribution is the language-theoretic account of such guards, which
+-explains why an LLM-judge guard (Type-0 in our terms) offers no
+-termination guarantee and a rule set compiled to a DFA does.
++language of runtime rules for LLM agents, whose enforcement actions
++include stopping the run, user inspection and LLM self-examination
++\citep{wang2025agentspec}. LLM-Modulo frameworks
++\citep{kambhampati2024llmmodulo} pair an LLM generator with external
++critics in a generate-test-critique loop and argue informally that the
++loop's soundness is inherited from that of its hard critics. Our
++contribution is the language-theoretic account of such guards: it states
++what a rule set compiled to a DFA guarantees (Theorem~\ref{thm:loop})
++and why those guarantees do not cover a guard that is not given as an
++automaton, such as an LLM judge.
++
++\paragraph{Compiled gates for LLM agents.}
++Safety Chip \citep{yang2024safetychip} checks an LLM robot agent's
++proposed actions against LTL constraints and, on a violation, can mask
++the action and re-prompt the agent with an error message. Several 2026
++preprints likewise gate an LLM agent's tool calls with a compiled
++monitor and report rejections back to the agent. Praetor
++\citep{dang2026benign} compiles benign tool-call traces into a
++parameterized DFA whose gateway blocks a call without a matching
++transition, returns an error and leaves the automaton state unchanged,
++which the paper notes enables retries. ContrAgent \citep{xiao2026contragent} compiles
++assume-guarantee contracts in LTL$_f$ to DFAs that gate calls online
++and audit recorded traces offline, and it reports a rejected call to
++the model as a structured message. NOMOS \citep{yu2026nomos} compiles a
++written policy into a deterministic tool-call gate whose refusals name
++the violated rule so that the agent can re-plan. MENTOR
++\citep{anand2026mentor} derives a shield from a procedural manual,
++calls a proposed call safe if a compliant complete trace still exists
++after it, and answers a blocked call with a suggested call, because
++blocking alone can leave the agent repeating blocked calls. Automata
++also appear as learned artifacts: CEDAR \citep{chen2026cedar} learns
++skill and specification DFAs for embodied agents, and
++\citet{cho2026automata} compress a corpus of agent traces into a
++finite-state machine for next-step and failure prediction.
++\citet{ferrando2026monitor} proves that if every effect passes through
++an allow/block gate that blocks a pending effect $x$ whenever $ux\notin
++L$, where $u$ is the completed-effect prefix and $L$ is a prefix-closed
++safety language, then every completed-effect prefix lies in $L$. For a
++regular $L$ this is the prefix-closed case of Theorem~\ref{thm:loop}(1);
++Ferrando's result does not need $L$ to be regular, and ours does not
++need $L(\V)$ to be prefix-closed. MENTOR's criterion for a safe call,
++that a compliant complete trace still exists after it, has the form of
++the test in Algorithm~\ref{alg:loop}: $ux\in\Pref(L)$ for a language $L$
++of complete traces that need not be prefix-closed. As far as we can
++tell, none of these works
++compares the outputs of a gated retry loop with $L(\G)\cap L(\V)$; that
++comparison is the gap our analysis addresses. NOMOS notes
++a related point informally: its replay keeps the recorded continuation
++after a hypothetical refusal, whereas a live agent would re-plan.
+ 
+ \paragraph{Benchmarks.}
+ MLE-bench evaluates agents on Kaggle competitions
+@@ -197,34 +298,34 @@ We use standard notation \citep{hopcroft2006automata}. An alphabet
+ $\Sigma$ is a finite non-empty set; $\Sigma^*$ is the set of finite
+ strings; a language is a subset of $\Sigma^*$; $\Pref(L)$ is the set of
+ prefixes of strings in $L$. The Chomsky hierarchy
+-\citep{chomsky1956three} gives the strict chain
++\citep{chomsky1956three,chomsky1959certain} gives the strict chain
+ $\Lang_3\subsetneq\Lang_2\subsetneq\Lang_1\subsetneq\Lang_0$ of regular,
+ context-free, context-sensitive and recursively enumerable (r.e.)
+ languages, recognized respectively by finite automata
+-\citep{rabin1959finite}, pushdown automata, linear-bounded automata and
+-Turing machines \citep{turing1936computable}. Membership is decidable in
++\citep{rabin1959finite}, pushdown automata, linear-bounded automata
++\citep{kuroda1964classes} and Turing machines
++\citep{turing1936computable}. Membership is decidable in
+ $O(n)$ time for $\Lang_3$, polynomial time for $\Lang_2$, and
+ nondeterministic linear space for $\Lang_1$; it is undecidable for
+-$\Lang_0$ in general, a fact whose arithmetic form is the
+-Matiyasevich--Robinson--Davis--Putnam theorem
+-\citep{davis1961decision,matiyasevich1970enumerable}.
++$\Lang_0$ in general.
+ 
+ A DFA is $M=(Q,\Sigma,\delta,q_0,F)$ with $\delta:Q\times\Sigma\to Q$
+ total; $\delta^*$ is its extension to strings. A state $q$ is
+-\emph{dead} if no state of $F$ is reachable from $q$. We write
++\emph{dead} if no state of $F$ is reachable from $q$ in zero or more
++steps. We write
+ $D\subseteq Q$ for the dead states. A partial transition table is made
+ total by sending every missing transition to a fresh dead state
+ \op{ERROR}.
+ 
+ \paragraph{Closure facts.} Each class $\Lang_i$ is closed under
+-intersection with a regular language \citep{hopcroft2006automata}.
++intersection with a regular language \citep{hopcroft1979introduction}.
+ $\Lang_3$, $\Lang_2$ and $\Lang_0$ are closed under homomorphism,
+ including erasing homomorphism. $\Lang_1$ is not: every r.e.\ language
+ is the image of a context-sensitive language under an erasing
+-homomorphism \citep{hopcroft2006automata}.
++homomorphism \citep{hopcroft1979introduction}.
+ 
+ %--------------------------------------------------------------------------
+-\section{Agents as Trace Languages}
++\section{Agents as Trace Languages}\label{sec:traces}
+ 
+ \begin{definition}[Agent]
+ Fix an operation alphabet $\Sigma$ whose symbols name effectful tool
+@@ -233,7 +334,8 @@ $\A=(\Sigma_\A,C_\A,c_0,X_\A,\Delta_\A,F_\A)$ with
+ $\Sigma_\A\subseteq\Sigma$, a (possibly infinite) configuration set
+ $C_\A$, initial configuration $c_0$, input domain $X_\A$, step relation
+ $\Delta_\A\subseteq C_\A\times X_\A\times C_\A\times\Sigma_\A^*$ and
+-accepting halting configurations $F_\A\subseteq C_\A$. A step from $c$ on
++accepting configurations $F_\A\subseteq C_\A$, which are halting: no
++step leaves a configuration in $F_\A$. A step from $c$ on
+ input $x$ moves to $c'$ and emits a string $w$ of operation symbols.
+ \end{definition}
+ 
+@@ -249,25 +351,33 @@ all $x\in X_\A$. An agent is \emph{Type-$i$} if $L(\A)\in\Lang_i$.
+ \end{definition}
+ 
+ The definition deliberately abstracts away the agent's internals. Two
+-agents with the same trace language are indistinguishable to any
+-monitor that observes only operation symbols, which is the only kind
+-of monitor we consider.
++agents with the same trace language are indistinguishable to a monitor
++that sees only complete accepted traces. A monitor that feeds back can
++still separate them: in Section~\ref{sec:loop}, the generator in the
++proof of Proposition~\ref{prop:feedback} and a copy of it that ignores
++the feedback have the same trace language $\{ab\}$, yet with the
++verifier of that proof and any $k\ge1$ and $T\ge2$ the guarded loop
++returns $ac$ for the first and nothing for the second.
+ 
+ \paragraph{A note on classes of physical agents.}
+ An LLM loop with unbounded external storage (files, logs) is modeled as
+-Type-0, which is an \emph{upper bound}: it says that nothing stronger
+-than an r.e.\ language is needed to describe its traces. A physical run
+-with tape bound $b$ and time bound $t$ is a finite-state machine with at
+-most $|C|\cdot|\Gamma|^b\cdot b\cdot(t+1)$ configurations, so its trace
+-language is finite and hence regular. The Type-0 idealization is
++Type\nobreakdash-0, which is an \emph{upper bound}: it says that nothing
++stronger
++than an r.e.\ language is needed to describe its traces. A physical
++agent, viewed as a Turing machine with control states $K$ and tape
++alphabet $\Gamma$ under tape bound $b$ and time bound $t$, is a
++finite-state machine with at most $|K|\cdot|\Gamma|^b\cdot b\cdot(t+1)$
++configurations whose runs have at most $t$ steps, so its trace language
++is finite and hence regular. The Type-0 idealization is
+ therefore sound for upper-bound reasoning (every bounded trace is a
+ trace of the idealized machine) but says nothing about lower bounds. In
+ particular, the bounded machine is not usefully described as a
+ linear-bounded automaton.
+ 
+-\paragraph{Verified composition.}
+-Let $\G$ be a generator and $\V$ a verifier given as a DFA over
+-$\Sigma$. The \emph{post-filtered composition} $\G\Vert\V$ emits
++\paragraph{Post-filtered composition.}
++Let $\G$ be a generator and $\V$ a verifier (below also called a guard)
++given as a DFA over $\Sigma$. The \emph{post-filtered composition}
++$\G\Vert\V$ emits
+ $\tau$ iff $\tau\in L(\G)$ and $\delta_\V^*(q_0,\tau)\in F_\V$.
+ Immediately, $L(\G\Vert\V)=L(\G)\cap L(\V)$.
+ 
+@@ -276,8 +386,8 @@ If $L(\G)\in\Lang_i$ and $L(\V)\in\Lang_3$, then
+ $L(\G\Vert\V)\in\Lang_i$.
+ \end{proposition}
+ \begin{proof}
+-Closure of each $\Lang_i$ under regular intersection
+-\citep{hopcroft2006automata}.
++Each $\Lang_i$ is closed under intersection with a regular language
++\citep{hopcroft1979introduction}.
+ \end{proof}
+ 
+ Proposition~\ref{prop:closure} is textbook, and we state it only to
+@@ -296,44 +406,25 @@ undecidable.
+ \end{proof}
+ 
+ What the guard actually provides is different and, we argue, more
+-useful. The guard never needs to decide $L(\G)$, because each candidate
+-trace arrives with a witness, namely the run of $\G$ that produced it.
++useful. The guard never needs to decide $L(\G)$, because in $\G\Vert\V$
++each candidate trace arrives with a witness, namely the accepting run of
++$\G$ that produced it.
+ The guard decides only the part of membership that the run does not
+ witness, which is $L(\V)$.
+ 
+ %--------------------------------------------------------------------------
+-\section{The Guarded Loop}
++\section{The Guarded Loop}\label{sec:loop}
+ 
+-Real agent loops do not post-filter complete traces. They check each
++The agent loops we model do not post-filter complete traces. They check
++each
+ proposed operation and tell the generator when it is rejected. To model
+ this we let the generator receive a percept: its step relation is
+ $\Delta_\G\subseteq C_\G\times(X\times P)\times C_\G\times\Sigma^*$,
+-where $P$ contains a neutral percept $\bot$ and rejection percepts.
+-Write $\G^\bot$ for the agent that always receives $\bot$ (the
+-generator without feedback), so $L(\G)=L(\G^\bot)$.
+-
+-\begin{algofloat}[t]
+-\centering
+-\fbox{\begin{minipage}{0.95\columnwidth}
+-\small
+-\textsc{GuardedLoop}$(\G,\V,x,k,T)$\\[2pt]
+-\hspace*{0.5em}$c\gets c_0^\G$;\ $s\gets q_0^\V$;\ $\tau\gets\varepsilon$;\ $p\gets\bot$;\ $r\gets0$\\
+-\hspace*{0.5em}\textbf{while} $|\tau|<T$ \textbf{do}\\
+-\hspace*{1.5em}choose $(c',w)$ with $(c,(x,p),c',w)\in\Delta_\G$\\
+-\hspace*{1.5em}$s'\gets\delta_\V^*(s,w)$\\
+-\hspace*{1.5em}\textbf{if} $s'\in D_\V$ \textbf{then}\\
+-\hspace*{2.5em}$r\gets r+1$;\ $p\gets\textsf{reject}(s,w)$\\
+-\hspace*{2.5em}\textbf{if} $r>k$ \textbf{then return} \textsf{abort}\\
+-\hspace*{1.5em}\textbf{else}\\
+-\hspace*{2.5em}$\tau\gets\tau w$;\ $c\gets c'$;\ $s\gets s'$;\ $p\gets\bot$;\ $r\gets0$\\
+-\hspace*{2.5em}\textbf{if} $c\in F_\G$ \textbf{and} $s\in F_\V$ \textbf{then return} $\tau$\\
+-\hspace*{0.5em}\textbf{return} \textsf{abort}
+-\end{minipage}}
+-\caption{Guarded loop with retry budget $k$ per step and length budget
+-$T$. On rejection the generator's configuration is not advanced; it is
+-re-queried with a rejection percept.}
+-\label{alg:loop}
+-\end{algofloat}
++where $P$ contains a neutral percept $\bot$ and rejection percepts
++$\textsf{reject}(s,w)$, which report that emission $w$ was rejected in
++verifier state $s$.
++Write $\G^\bot$ for the agent that always receives $\bot$ (the generator
++without feedback), and define $L(\G)=L(\G^\bot)$.
+ 
+ Algorithm~\ref{alg:loop} commits a proposed emission $w$ only if it
+ does not drive the verifier into a dead state, and otherwise re-queries
+@@ -341,15 +432,45 @@ the generator from the same configuration with a rejection percept.
+ Let $\mathrm{Out}(\G,\V,k,T)$ be the set of traces the loop can return
+ over all inputs and all resolutions of nondeterminism. We assume each
+ emitted $w$ is non-empty.
++The length budget $T$ is tested before each proposal, so a returned
++trace can be longer than $T$ when its last emission has several
++symbols.
++
++\begin{algorithm}[tb]
++\caption{Guarded loop with retry budget $k$ per step and length budget
++$T$. On rejection the generator's configuration is not advanced; it is
++re-queried with a rejection percept.}
++\label{alg:loop}
++\textsc{GuardedLoop}$(\G,\V,x,k,T)$
++\begin{algorithmic}[1]
++\STATE $c\gets c_0^\G$;\ $s\gets q_0^\V$;\ $\tau\gets\varepsilon$;\ $p\gets\bot$;\ $r\gets0$
++\WHILE{$|\tau|<T$}
++\STATE choose $(c',w)$ with $(c,(x,p),c',w)\in\Delta_\G$, or \mbox{\textbf{return}~\textsf{abort}} if there is none
++\STATE $s'\gets\delta_\V^*(s,w)$
++\IF{$s'\in D_\V$}
++\STATE $r\gets r+1$;\ $p\gets\textsf{reject}(s,w)$
++\IF{$r>k$}
++\STATE \textbf{return} \textsf{abort}
++\ENDIF
++\ELSE
++\STATE $\tau\gets\tau w$;\ $c\gets c'$;\ $s\gets s'$;\ $p\gets\bot$;\ $r\gets0$
++\IF{$c\in F_\G$ \AND $s\in F_\V$}
++\STATE \textbf{return} $\tau$
++\ENDIF
++\ENDIF
++\ENDWHILE
++\STATE \textbf{return} \textsf{abort}
++\end{algorithmic}
++\end{algorithm}
+ 
+ \begin{theorem}[Guarantees of the guarded loop]\label{thm:loop}
+-Let $L(\V)\neq\emptyset$. For any generator $\G$ of any Chomsky class:
++Let $L(\V)\neq\emptyset$. For any generator $\G$, whatever its class:
+ \begin{enumerate}
+-\item \textbf{Prefix safety.} Every committed $\tau$ satisfies
+-$\tau\in\Pref(L(\V))$.
++\item \textbf{Prefix safety.} $\tau\in\Pref(L(\V))$ for every
++committed $\tau$.
+ \item \textbf{Soundness.} $\mathrm{Out}(\G,\V,k,T)\subseteq L(\V)$.
+-\item \textbf{Termination.} The loop makes at most $T(k+1)$ generator
+-queries.
++\item \textbf{Query bound.} For finite $k$ and $T$, the loop makes at
++most $T(k+1)$ generator queries, so it halts if every query returns.
+ \item \textbf{Cost.} The verifier spends $O(|w|)$ time per proposal
+ and $O(1)$ space, so total monitoring time is linear in the number of
+ proposed symbols.
+@@ -358,42 +479,71 @@ proposed symbols.
+ \begin{proof}
+ (1) By induction on commits: $\tau=\varepsilon\in\Pref(L(\V))$ since
+ $L(\V)\neq\emptyset$; a commit extends $\tau$ by $w$ only if
+-$\delta^*_\V(q_0,\tau w)\notin D_\V$, and a non-dead state reaches $F_\V$,
++$\delta^*_\V(q_0,\tau w)$ is not in $D_\V$, and a non-dead state reaches
++$F_\V$,
+ so $\tau w\in\Pref(L(\V))$. (2) The loop returns only when $s\in F_\V$.
+-(3) Each commit increases $|\tau|$ by at least one, so there are at most
+-$T$ commits, and between commits there are at most $k+1$ queries.
++(3) Every query is made with $|\tau|<T$, and each commit increases
++$|\tau|$ by at least one, so queries are made under at most $T$ values
++of $\tau$; under each value at most $k$ queries are rejected before a
++query commits, finds no step, or is the $(k+1)$-th rejection, so at most
++$k+1$ queries are made under each value.
+ (4) One table lookup per symbol, with state $s$ the only memory.
+ \end{proof}
+ 
+ Note that prefix safety needs the dead-state test, not a test for a
+ designated reject state. A verifier that rejects only on an explicit
+-\op{REJECT} transition can commit a prefix from which no accepting
+-trace exists, after which the loop can only abort.
++\op{REJECT} transition can commit a prefix from which no accepting trace
++exists, after which the loop can no longer return a trace. The test
++itself is not new: three-valued runtime monitors report a violation as
++soon as no extension of the observed prefix can satisfy the property
++\citep{bauer2011runtime}, Safety Chip accepts an action sequence only if
++the automaton state it reaches still has a path to an accepting state
++\citep{yang2024safetychip}, and ContrAgent rejects an event only if it
++permanently violates an assumption or a guarantee of a contract
++\citep{xiao2026contragent}.
+ 
+ \begin{proposition}[Feedback changes the language]\label{prop:feedback}
+-If $\G$ ignores percepts and $k=T=\infty$, then
+-$\mathrm{Out}=L(\G)\cap L(\V)$. If $\G$ uses percepts, $\mathrm{Out}$
+-need not be a subset of $L(\G)$, and $L(\G)\cap L(\V)=\emptyset$ is
+-possible while $\mathrm{Out}\neq\emptyset$.
++If $\G$ ignores percepts (its steps on $(x,p)$ are its steps on
++$(x,\bot)$ for every $p$) and $k=T=\infty$, then
++$\mathrm{Out}=(L(\G)\cap L(\V))\setminus\{\varepsilon\}$. If $\G$ uses
++percepts, then for every $k\ge1$ and $T\ge2$, $\mathrm{Out}$ need not
++be a subset of $L(\G)$, and $L(\G)\cap L(\V)=\emptyset$ is possible
++while $\mathrm{Out}\neq\emptyset$.
+ \end{proposition}
+ \begin{proof}
+ ($\supseteq$) If $\G$ ignores percepts, any accepting run of $\G$ whose
+-trace lies in $L(\V)$ can be replayed: each of its prefixes is in
+-$\Pref(L(\V))$ and so is never rejected. ($\subseteq$) The committed
+-steps form a run of $\G^\bot$ when percepts are ignored, and soundness
+-gives $L(\V)$. For the second claim, let $\G$ be deterministic: on
+-$\bot$ it emits $ab$, and after a rejection of $b$ it emits $c$. Let
+-$L(\V)=\{ac\}$. Then $L(\G)=\{ab\}$, $L(\G)\cap L(\V)=\emptyset$, and
+-the loop returns $ac$.
++trace is non-empty and lies in $L(\V)$ can be replayed: each of its
++prefixes is in $\Pref(L(\V))$ and so is never rejected, and because
++accepting configurations are halting the run enters $F_\G$ only at its
++last step, so the loop does not return early. ($\subseteq$) The
++committed steps form an accepting run of $\G^\bot$ when percepts are
++ignored (the loop returns only when $c\in F_\G$), soundness gives
++$L(\V)$, and the loop returns only after a commit, so
++the returned trace is non-empty. For the second claim, let $\G$ be
++deterministic with $F_\G=\{c_2,c_3\}$: on $\bot$ it steps
++$c_0\xrightarrow{a}c_1\xrightarrow{b}c_2$, and from $c_1$ on a
++rejection percept it steps $c_1\xrightarrow{c}c_3$. Let
++$L(\V)=\{ac\}$. Then $L(\G)=\{ab\}$ and $L(\G)\cap L(\V)=\emptyset$,
++but the loop commits $a$, has $b$ rejected and returns $ac$. The
++condition $k\ge1$ is needed: with $k=0$ the first rejection aborts, so
++every committed step is taken under $\bot$ and $\mathrm{Out}\subseteq
++L(\G)\cap L(\V)$.
+ \end{proof}
+ 
+-Proposition~\ref{prop:feedback} separates two compositions that the
+-literature on verifier-in-the-loop agents tends to conflate. Without
++Proposition~\ref{prop:feedback} separates two compositions that are
++easy to conflate. Without
+ feedback, the guard is a filter, and Proposition~\ref{prop:closure}
+ describes its output. With feedback, the guard and generator together
+-form a new agent $\G^{\mathit{fb}}$; the only general statement is
+-$\mathrm{Out}\subseteq L(\G^{\mathit{fb}})\cap L(\V)$, and the value
+-of the guard lies in steering, which no closure theorem captures.
++form a new agent whose trace language is $\mathrm{Out}$. In general,
++$\mathrm{Out}\subseteq L(\V)\setminus\{\varepsilon\}$, and each returned
++trace is the trace of a sequence of steps of $\G$ from $c_0$ to a
++configuration in $F_\G$, each taken under $\bot$ or under a rejection
++percept. The value of the guard lies in steering, which no closure
++theorem captures. \citet{zhou2026refusal} draws a related distinction
++for authorization gates, calling enforcement neutral when the gate only
++removes calls from the sequence the actor would have proposed without
++it, and measures how refusal feedback changes an LLM agent's next
++action.
+ 
+ \begin{remark}[Projections and ``derived'' sub-agents]\label{rem:projection}
+ It is tempting to define a sub-agent by projecting the composed trace
+@@ -403,17 +553,30 @@ Projection is an erasing homomorphism, which preserves $\Lang_3$,
+ $\Lang_2$ and $\Lang_0$ but not $\Lang_1$. A projection of a
+ context-sensitive trace language can be any r.e.\ language, so projection
+ alone cannot certify a Type-1 sub-agent. Classifying a sub-agent from a
+-single recorded string is weaker still, since one finite string belongs
+-to every class.
++single recorded string is weaker still, since a language consisting of
++one string belongs to every class.
+ \end{remark}
+ 
+ \paragraph{Which verifier class?}
+ Table~\ref{tab:ladder} summarizes the trade-off that motivates a regular
+-guard. A Type-2 guard can check matched build/teardown nesting at cubic
+-cost; a Type-1 guard can check counting constraints at PSPACE cost; a
+-Type-0 guard, such as an LLM judge, may not halt and loses
+-Theorem~\ref{thm:loop}(3)--(4). Regular is the most expressive class for
+-which every item of Theorem~\ref{thm:loop} holds with constant space.
++guard. It lists the cost of membership for a complete trace: a Type-2
++guard can check matched build/teardown nesting at cubic cost, a Type-1
++guard can check counting constraints at PSPACE cost, and a
++Type\nobreakdash-0 guard may not halt. The per-proposal test of
++Algorithm~\ref{alg:loop} asks more, namely whether $\tau w$ is still a
++prefix of an accepted trace. That test costs one table lookup per symbol
++for a DFA and polynomial time for a context-free guard, but it is
++undecidable for some
++context-sensitive guards: for a Turing machine $M$ that accepts an
++undecidable language, $\{u\#1^n : M \text{ accepts } u \text{ within } n
++\text{ steps}\}$ is context-sensitive, and $u\#$ is a prefix of one of
++its strings iff $M$ accepts $u$. An LLM judge, which we model as
++Type\nobreakdash-0, halts in practice because its output is truncated,
++but it is not given as an automaton, so Algorithm~\ref{alg:loop} has no
++dead-state test to apply to it and Theorem~\ref{thm:loop} does not cover
++it. Regular is the most expressive class for which every item of
++Theorem~\ref{thm:loop} holds with constant space, since a verifier that
++reads the trace once with constant memory is a finite automaton.
+ 
+ \begin{table}[t]
+ \centering
+@@ -425,48 +588,74 @@ Guard & Recognizer & Membership & Checks \\
+ Type-3 & DFA & $O(n)$, $O(1)$ space & ordering \\
+ Type-2 & PDA & $O(n^3)$ & nesting \\
+ Type-1 & LBA & PSPACE & counting \\
+-Type-0 & TM, LLM judge & may not halt & semantics \\
++Type-0 & TM, LLM judge & may not halt (TM) & semantics \\
+ \bottomrule
+ \end{tabular}
+-\caption{Verifier classes and what each costs per candidate trace.}
++\caption{Verifier classes and the cost of membership for a complete
++candidate trace.}
+ \label{tab:ladder}
+ \end{table}
+ 
+ %--------------------------------------------------------------------------
+-\section{Case Study: A Pipeline DFA for NeuroGolf}
++\section{Case Study: A Pipeline DFA for NeuroGolf}\label{sec:case}
+ 
+ \paragraph{Task.}
+-In the NeuroGolf ONNX ARC-AGI competition (Kaggle, 2026), a submission
+-contains one ONNX graph per ARC task. A graph scores only if it
++In the NeuroGolf ARC-AGI competition, run on Kaggle in 2026, a
++submission contains one ONNX graph per ARC task. A graph scores only if it
+ reproduces the task's outputs, and cheaper graphs score more. A
+ submission pipeline must therefore analyze tasks, build graphs, shrink
+ them, verify them against training, test and generated examples, cost
+-them, assemble a bundle and package it. Getting this order wrong (e.g.,
+-packaging an unverified graph) wastes a daily submission.
++them, assemble a bundle and package it. Getting this order wrong wastes
++a daily submission.
+ 
+ \paragraph{Verifier.}
+-The verifier $\V$ is a hand-written DFA over an enumerated alphabet of
+-\numOpSymbols{} operation symbols. It has \numDfaStates{} states (the
+-lifecycle stages \op{INIT}, \op{ANALYZED}, \op{BUILT}, \op{OPTIMIZED},
+-several verification stages, \op{COSTED}, \op{BLENDED}, \op{PACKAGED},
+-\op{SUBMITTED}, plus \op{REJECTED} and the implicit sink \op{ERROR}) and
++The verifier $\V$ is a DFA, given as an explicit transition table, over
++an enumerated alphabet of \numOpSymbols{} operation symbols. It has
++\numDfaStates{} states (the lifecycle stages \op{INIT} and
++\op{ANALYZED}, three pre-build stages for data preparation, learning and
++architecture search, \op{BUILT}, \op{OPTIMIZED}, eight verification
++stages, \op{COSTED}, \op{BLENDED}, \op{PACKAGED} and \op{SUBMITTED},
++plus \op{REJECTED} and the implicit sink \op{ERROR}) and
+ \numDfaTransitions{} explicit transitions. Accepting states are
+-\op{PACKAGED} and \op{SUBMITTED}; the dead states are exactly
+-\op{REJECTED} and \op{ERROR}, so the dead-state test of
+-Algorithm~\ref{alg:loop} coincides with the verifier's own rejection. The implementation additionally
+-requires at least one graph-optimization symbol on the trace and fails
+-when the run logs contain a missing-file error; both are regular or
+-trace-external conditions and do not change the analysis.
++\op{PACKAGED} and \op{SUBMITTED}, and in the DFA the dead states are
++exactly \op{REJECTED} and \op{ERROR}. The implementation additionally
++requires at least one graph-optimization symbol on the trace, and it
++fails if code or log text passed to it contains the string ``not
++found''. The first condition is regular but is checked only at the end
++of the trace. It adds one dead state to the product automaton
++(\op{SUBMITTED} reached with no optimization symbol), so the dead-state
++test of Algorithm~\ref{alg:loop} must be taken on that product. The
++second condition is external to the trace, and no such text is passed
++for the verdict in Table~\ref{tab:case}. This \numDfaStates-state DFA is
++the one in the current version of the authors' code. The competition
++notebook embeds its own DFA rather than this one: the current notebook
++has a 16-state DFA over a partly different alphabet, and the runs behind
++the score in P4 below embedded an earlier, 13-state version with 83
++transitions.
+ 
+ \paragraph{Traces.}
+-The \emph{start trace} is a hand-written \numStartRows-step skeleton of
+-the pipeline over \numStartOps{} operation symbols and
+-\numStartAgents{} agent roles. The \emph{realized trace} is a
+-\numTraceSteps-step log of the pipeline run that produced the
+-competition submission, over \numTraceOps{} operation symbols and
+-\numTraceAgents{} agent roles. It was assembled after the run from the
+-pipeline's notebook rather than recorded by an instrumented harness; we
+-release it as a CSV file with one row per step.
++The \emph{start trace} is a \numStartRows-step skeleton of the pipeline
++over \numStartOps{} operation symbols and \numStartAgents{} agent roles.
++It is a copy of a baseline-architecture table, written rather than
++logged, and it was added to the project after the first version of the
++realized trace, so the comparisons in P2 and P3 below are not
++before-and-after measurements. The \emph{realized trace} is a
++\numTraceSteps-step trace over \numTraceOps{} operation symbols and
++\numTraceAgents{} agent roles. It is not an instrumented log: it was
++written as a description of the pipeline, from the pipeline's notebook
++and its planned architecture, and its first committed version, of 34
++steps, postdates the runs behind the score in P4; it was later extended
++to \numTraceSteps{} steps and revised. It covers four of the 400 tasks.
++Eight of its steps (data augmentation, few-shot learning, tree search,
++hyperparameter tuning, AutoML selection, self-attention, ensembling and
++transfer learning) come from the planned architecture rather than from
++code that a run executed, and its per-task build steps
++describe solvers that the project's notes record as added after those
++runs or as still planned, so it describes the pipeline's intended
++structure, not the scored runs. Each trace is stored as a table (a CSV
++file) in which a row records an operation symbol and the role that
++issued it; a role is a free-text label, and the DFA reads only the
++symbol.
+ 
+ \begin{table}[t]
+ \centering
+@@ -482,84 +671,126 @@ Realized: steps / symbols / roles & \numTraceSteps{} / \numTraceOps{} / \numTrac
+ New symbols / roles vs.\ start & \numNewOps{} / \numNewAgents{} \\
+ Verdict on realized trace & \numTraceAccepted{} (\op{\numTraceFinal}) \\
+ Median per call (IQR), $\mu$s & \numVerifyCallUs{} (\numVerifyCallIqrLo--\numVerifyCallIqrHi) \\
+-Median per symbol, $\mu$s & \numVerifyStepUs \\
++Per symbol (median call\,$\div$\,steps), $\mu$s & \numVerifyStepUs \\
+ \bottomrule
+ \end{tabular}
+-\caption{Case-study statistics. Every value is generated by
+-\texttt{scripts/paper\_numbers.py} from the released files (Python
+-\numPyVersion{}, \numCpu{}, \numTimingReps{} timed calls).}
++\caption{Case-study statistics. Every value is generated by one script
++from the case-study files (Python \numPyVersion{}, \numCpu{},
++\numTimingReps{} timed calls).}
+ \label{tab:case}
+ \end{table}
+ 
+ \paragraph{Results.}
+-Table~\ref{tab:case} reports the case-study numbers. We organize them
+-by the four probes stated in an earlier version of this work and say
+-for each whether it is evidence.
++Table~\ref{tab:case} reports the case-study numbers. We discuss them,
++together with the task outcome, as four items \mbox{(P1--P4)} and say
++for each
++whether it is evidence. The case study
++checks a finished trace: no rejection was fed back to a generator, so
++it illustrates the verifier and its cost (Theorem~\ref{thm:loop}(4)),
++not the feedback loop of Algorithm~\ref{alg:loop} or
++Proposition~\ref{prop:feedback}.
+ 
+ \emph{P1, verifier cost (evidence).} Verifying the realized trace takes
+ a median of \numVerifyCallUs\,$\mu$s per call, or \numVerifyStepUs\,$\mu$s
+-per symbol, in pure Python. Timing the transition loop on the realized
+-symbol sequence repeated up to \numLinFactor{} times
++per symbol, in pure Python. Timing a bare transition-lookup loop, which
++unlike the verifier keeps its state on a missing transition, on the
++realized symbol sequence repeated up to \numLinFactor{} times
+ (\numLinShortSteps{} to \numLinLongSteps{} symbols) gives
+ \numLinShortUs\,$\mu$s and \numLinLongUs\,$\mu$s, a factor of
+-\numLinRatio{} for a \numLinFactor-fold longer input, consistent with
+-Theorem~\ref{thm:loop}(4). Monitoring cost is negligible next to a
+-single LLM call.
++\numLinRatio{} (from the unrounded medians) for a \numLinFactor-fold
++longer input, consistent with Theorem~\ref{thm:loop}(4). Monitoring the
++whole \numTraceSteps-step trace thus costs tens of microseconds.
+ 
+ \emph{P2, alphabet growth (by construction).} The realized trace uses
+ \numNewOps{} operation symbols absent from the start trace. All of them
+-are members of the verifier's predeclared \numOpSymbols-symbol alphabet,
+-so their appearance shows that the pipeline exercised more of the
+-specification than the skeleton did. It does not show that the
++are members of the verifier's enumerated \numOpSymbols-symbol
++alphabet, and eight were added to the alphabet in the same revision
++that added the trace rows using them. The DFA states and transitions
++that accept those rows were added in the same revision, and no committed
++version of the realized trace was a word over the verifier's alphabet
++before the correction described below, so its accepted verdict in
++Table~\ref{tab:case} also holds by construction. The appearance of the
++new symbols shows only that the realized trace covers more of the
++specification than the skeleton does. It does not show that any
+ generator invented operations.
+ 
+ \emph{P3, new agent roles (by construction).} The realized trace has
+ \numNewAgents{} agent roles absent from the start trace (for example a
+-cost grader and a packager). The DFA requires \op{COSTED} before
+-\op{BLENDED} and \op{PACKAGED} before \op{SUBMITTED}, so any accepted
+-trace must contain cost and packaging steps. Their presence is a
+-consequence of the specification, not evidence that the roles emerged.
+-
+-\emph{P4, task outcome (reported, not attributed).} The submission
+-produced by this pipeline scored 5793.14 on the public leaderboard.
+-The score comes mostly from blending publicly released ONNX bundles
+-(398 of 400 tasks), and we have no controlled comparison against the
+-same pipeline without the guard, so we do not attribute the score to
+-the verifier.
+-
+-\paragraph{What the guard caught.}
+-The DFA's value in this project is operational: it rejects
+-out-of-order pipelines, such as verifying before building or blending
+-before costing, before a daily submission is spent. While we prepared
+-this paper's artifact, it also caught an inconsistency in the released
+-trace itself, whose packaging step had been logged under a symbol
+-outside the alphabet; the corrected trace is the one in
+-Table~\ref{tab:case}. The start trace still contains a checkpoint
+-symbol (\op{SAVE\_MODEL}) that is not in the alphabet, so the skeleton
+-is not itself a word over $\V$'s alphabet. We report this rather than
+-edit it away.
++cost grader and a packager). The DFA requires \op{PACKAGED} before
++\op{SUBMITTED}, so any accepted trace contains a packaging step,
++whatever role is recorded for it. It does not require a cost step,
++because it allows blending directly from \op{OPTIMIZED} and from the
++verification stage for generated examples. Since the trace was
++written rather than recorded, the presence of either role is not
++evidence that roles emerged.
++
++\emph{P4, task outcome (not attributed).} Earlier versions of this
++pipeline were submitted and scored on the public leaderboard; we
++withhold the score during anonymous review. It came mostly from blending
++publicly released ONNX bundles (the graphs for 398 of the 400 tasks). In
++the notebook behind it, the DFA could only print messages, or stop the
++run on a fixed symbol list before any graph was built, so it did not
++select or change the submitted graphs, and we have no controlled
++comparison against the same pipeline without the guard. We therefore do
++not attribute the score to the verifier.
++
++\paragraph{What the guard checks.}
++The DFA rejects some out-of-order pipelines, such as verifying before
++building, blending directly after the test check, or submitting before
++packaging. It does not reject every ordering one would want to forbid:
++it accepts a pipeline that blends, packages and submits an optimized
++graph with no verification or cost step. Because it reads only symbols,
++not task identifiers, it checks the order of the interleaved sequence
++rather than of each task: a task that was never built can be verified
++after another task's cost step. In the notebook behind the score in P4,
++the embedded DFA was stepped, as the notebook ran, on symbols hard-coded
++at fixed
++points in the code, each emitted once per phase rather than per task and
++regardless of the phase's result; a violation was only printed and did
++not stop the run. For example, \op{VERIFY\_TRAIN}, \op{VERIFY\_TEST} and
++\op{VERIFY\_ARC\_GEN} are emitted after a structural check of three
++graphs that runs no examples and whose result is not used. The only DFA
++check that could stop the run was a pre-flight check of a symbol list
++fixed in the code, made before any graph was built. While this paper's
++files were being prepared, the realized trace's packaging step was found
++to have been edited to a symbol outside the alphabet; the symbol was
++corrected, and the corrected trace is the one in Table~\ref{tab:case}.
++The start trace
++still contains a checkpoint symbol (\op{SAVE\_MODEL}) that is not in
++the alphabet, so the skeleton is not itself a word over $\V$'s
++alphabet, and the DFA rejects it even with that symbol removed. We
++report this rather than edit it away.
+ 
+ %--------------------------------------------------------------------------
+-\section{Discussion and Limitations}
++\section{Discussion and Limitations}\label{sec:discussion}
+ 
+ \paragraph{What the theory buys.}
+ The guarded-loop guarantees of Theorem~\ref{thm:loop} are independent
+ of the generator, which is the property one wants when the generator is
+ an LLM whose class is, at best, an idealized upper bound. They are also
+ modest: a regular guard can enforce \emph{ordering} of operations, not
+-their \emph{content}. A trace containing \op{VERIFY\_TRAIN} shows that
+-a verification step was logged, not that the graph passed. Closing that
++their \emph{content}. A trace containing \op{VERIFY\_TRAIN} shows that a
++verification symbol was emitted, not that the graph passed: in the case
++study's competition notebook the three verification symbols are emitted
++after a structural check of three graphs that runs no examples
++(Section~\ref{sec:case}). Closing that
+ gap requires binding each symbol to an observable effect, such as a test
+ result or a file hash, emitted by the tool rather than by the generator,
+-so that the generator cannot forge it.
++so that the generator cannot forge it. In data terms this is a
++provenance requirement on the trace schema.
+ 
+ \paragraph{Threats to validity.}
+-The case study is a single pipeline, run once, with a trace curated
+-after the fact rather than recorded by an instrumented harness. The
+-alphabet and DFA were written by the same authors who wrote the
+-pipeline. Timing was measured on a different machine from the one that
+-ran the competition pipeline; the numbers are regenerated by the
+-released script and should be read as orders of magnitude. The
++The case study is a single pipeline, developed over many runs and
++submissions and described by one realized trace that was written as a
++description rather than recorded by an instrumented harness. The
++alphabet and DFA were developed together with the pipeline, under the
++same authors' direction and partly by an LLM coding agent (see the
++statement on generative AI at the end of the paper), and both were
++extended after the runs behind the score in P4, so the verifier is not
++an independent specification of the pipeline. Timing was
++measured on a different machine from the one that
++ran the competition pipeline; the numbers are regenerated by a
++script and should be read as orders of magnitude. The
+ competition score is a public-leaderboard value and is dominated by
+ public bundles.
+ 
+@@ -569,36 +800,43 @@ empirical and requires a controlled study: the same generator, tasks
+ and budget, with arms for no guard, DFA guard, LLM-judge guard and
+ both, several seeds per arm, and reported task score, protocol-violation
+ rate, undetected faults, tokens and wall-clock time.
+-Proposition~\ref{prop:feedback} predicts that the interesting
+-difference between arms is in steering (how often feedback converts a
+-rejected prefix into an accepted trace), and that is what such a study
++Proposition~\ref{prop:feedback} suggests that the interesting
++difference between arms is in steering (how often a run in which a
++proposal was rejected still returns an accepted trace), and that is what
++such a study
+ should measure. We have not run it, and this paper makes no claim that
+ depends on it.
+ 
+-\paragraph{Earlier claims we retract.}
+-An earlier draft of this work described the composed language as
+-decidable in linear time, classified the bounded physical agent as
+-linear-bounded, derived Type-1 sub-agents by projection, cited a
+-Spaceship Titanic leaderboard placement whose artifacts are not
+-released, and reported DFA and trace sizes that did not match the
+-released code. Propositions~\ref{prop:undec}--\ref{prop:feedback},
+-Remark~\ref{rem:projection} and Table~\ref{tab:case} replace those
+-claims.
+-
+ %--------------------------------------------------------------------------
+ \section{Conclusion}
+ 
+ Treating an agent as its trace language makes one design question
+ precise: what does pairing a powerful generator with a weak verifier
+ guarantee? For a regular guard in a retry loop, the answer is prefix
+-safety, sound outputs, bounded termination and constant-space
+-monitoring, for a generator of any class. The answer is not
+-decidability of the composed language, and once the guard feeds back,
+-it is not even containment in $L(\G)\cap L(\V)$. A released pipeline
+-DFA for an ONNX-synthesis competition shows that such a guard is cheap
+-and catches ordering errors in practice. Whether it makes agents
++safety, sound outputs, a bound on generator queries and constant-space
++monitoring, for a generator of any class. The answer is not decidability
++of the post-filtered language $L(\G)\cap L(\V)$, and once the guard
++feeds back, the loop's output need not even be contained in that
++language. A pipeline DFA written
++for an ONNX-synthesis competition illustrates that such a guard is
++cheap to run and rejects some, but not all, ordering errors.
++Whether it makes agents
+ \emph{better} is an empirical question that the controlled experiment of
+-Section~7 would answer.
++Section~\ref{sec:discussion} would answer.
++
++%--------------------------------------------------------------------------
++\section*{Use of Generative AI}
++
++At the authors' direction, an AI coding assistant (Claude Code, by
++Anthropic) drafted the text of this paper and the script that generates
++the values in Table~\ref{tab:case} and the timings in the text, and
++corrected the packaging symbol of the realized trace
++(Section~\ref{sec:case}). The same assistant was later used to check
++the paper against that code and against the cited sources, and to
++revise the text. An LLM coding agent (OpenCode) was also used, at the
++authors' direction, to edit and run the competition notebook, to submit
++its output, and to edit the alphabet and DFA code. The authors are
++responsible for the entire content of the paper.
+ 
+ \bibliography{refs}
+ 
+diff --git a/paper/aaai/refs.bib b/paper/aaai/refs.bib
+index 99c7c64..38c136c 100644
+--- a/paper/aaai/refs.bib
++++ b/paper/aaai/refs.bib
+@@ -33,7 +33,7 @@
+ @book{hopcroft2006automata,
+   author    = {Hopcroft, John E. and Motwani, Rajeev and Ullman, Jeffrey D.},
+   title     = {Introduction to Automata Theory, Languages, and Computation},
+-  edition   = {3},
++  edition   = {3rd},
+   year      = {2006},
+   publisher = {Pearson}
+ }
+@@ -77,21 +77,37 @@
+   publisher = {Academic Press},
+ }
+ 
+-@article{koohestani2025automata,
+-  author  = {Koohestani, Roham and Li, Ziyou and Podkopaev, Anton and
+-             Izadi, Maliheh},
+-  title   = {Are Agents Just Automata?\ On the Formal Equivalence
+-             Between Agentic {AI} and the {Chomsky} Hierarchy},
+-  journal = {arXiv preprint arXiv:2510.23487},
+-  year    = {2025},
++@misc{koohestani2025automata,
++  author        = {Koohestani, Roham and Li, Ziyou and Podkopaev, Anton and
++                   Izadi, Maliheh},
++  title         = {Are Agents Just Automata? {O}n the Formal Equivalence
++                   Between Agentic {AI} and the {Chomsky} Hierarchy},
++  year          = {2025},
++  eprint        = {2510.23487v1},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.AI}
+ }
+ 
+-@article{li2024formalllm,
+-  author  = {Li, Zelong and Xu, Wenyue and Zhang, Yongfeng},
+-  title   = {{Formal-LLM}: Integrating Formal Language and Natural
+-             Language for Controllable {LLM}-Based Agents},
+-  journal = {arXiv preprint arXiv:2402.00798},
+-  year    = {2024}
++@misc{koohestani2026probabilistic,
++  author        = {Koohestani, Roham and Li, Ziyou and Podkopaev, Anton and
++                   Izadi, Maliheh},
++  title         = {Are Agents Probabilistic Automata? {A} Trace-Based,
++                   Memory-Constrained Theory of Agentic {AI}},
++  year          = {2026},
++  eprint        = {2510.23487v2},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.AI}
++}
++
++@misc{li2024formalllm,
++  author        = {Li, Zelong and Hua, Wenyue and Wang, Hao and Zhu, He and
++                   Zhang, Yongfeng},
++  title         = {{Formal-LLM}: Integrating Formal Language and Natural
++                   Language for Controllable {LLM}-based Agents},
++  year          = {2024},
++  eprint        = {2402.00798},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.LG}
+ }
+ 
+ @article{hartmanis1965computational,
+@@ -125,6 +141,7 @@
+   title   = {Enumerable Sets Are {D}iophantine},
+   journal = {Soviet Mathematics Doklady},
+   volume  = {11},
++  number  = {2},
+   pages   = {354--358},
+   year    = {1970}
+ }
+@@ -139,7 +156,7 @@
+ }
+ @article{ligatti2005edit,
+   author  = {Ligatti, Jay and Bauer, Lujo and Walker, David},
+-  title   = {Edit Automata: Enforcement Mechanisms for Run-time Security Policies},
++  title   = {Edit Automata: Enforcement Mechanisms for Run-Time Security Policies},
+   journal = {International Journal of Information Security},
+   volume  = {4},
+   number  = {1--2},
+@@ -176,20 +193,29 @@
+   author    = {Toro Icarte, Rodrigo and Klassen, Toryn Q. and Valenzano, Richard and McIlraith, Sheila A.},
+   title     = {Using Reward Machines for High-Level Task Specification and Decomposition in Reinforcement Learning},
+   booktitle = {Proceedings of the 35th International Conference on Machine Learning},
++  series    = {Proceedings of Machine Learning Research},
++  volume    = {80},
+   pages     = {2107--2116},
++  publisher = {PMLR},
+   year      = {2018}
+ }
+ @inproceedings{xiang2025guardagent,
+   author    = {Xiang, Zhen and Zheng, Linzhi and Li, Yanjie and Hong, Junyuan and Li, Qinbin and Xie, Han and Zhang, Jiawei and Xiong, Zidi and Xie, Chulin and Yang, Carl and Song, Dawn and Li, Bo},
+   title     = {{GuardAgent}: Safeguard {LLM} Agents via Knowledge-Enabled Reasoning},
+   booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
++  series    = {Proceedings of Machine Learning Research},
++  volume    = {267},
++  pages     = {68316--68342},
++  publisher = {PMLR},
+   year      = {2025}
+ }
+-@article{wang2025agentspec,
+-  author  = {Wang, Haoyu and Poskitt, Christopher M. and Sun, Jun},
+-  title   = {{AgentSpec}: Customizable Runtime Enforcement for Safe and Reliable {LLM} Agents},
+-  journal = {arXiv preprint arXiv:2503.18666},
+-  year    = {2025}
++@inproceedings{wang2025agentspec,
++  author    = {Wang, Haoyu and Poskitt, Christopher M. and Sun, Jun},
++  title     = {{AgentSpec}: Customizable Runtime Enforcement for Safe and Reliable {LLM} Agents},
++  booktitle = {Proceedings of the 2026 {IEEE/ACM} 48th International Conference on Software Engineering},
++  pages     = {2938--2950},
++  publisher = {ACM},
++  year      = {2026}
+ }
+ @inproceedings{geng2023grammar,
+   author    = {Geng, Saibo and Josifoski, Martin and Peyrard, Maxime and West, Robert},
+@@ -199,8 +225,159 @@
+   year      = {2023}
+ }
+ @inproceedings{chan2025mlebench,
+-  author    = {Chan, Jun Shern and Chowdhury, Neil and Jaffe, Oliver and Aung, James and Sherburn, Dane and Mays, Evan and Starace, Giulio and Liu, Kevin and Maksin, Leon and Patwardhan, Tejal and Weng, Lilian and Madry, Aleksander},
++  author    = {Chan, Jun Shern and Chowdhury, Neil and Jaffe, Oliver and Aung, James and Sherburn, Dane and Mays, Evan and Starace, Giulio and Liu, Kevin and Maksin, Leon and Patwardhan, Tejal and Madry, Aleksander and Weng, Lilian},
+   title     = {{MLE}-bench: Evaluating Machine Learning Agents on Machine Learning Engineering},
+   booktitle = {International Conference on Learning Representations},
++  pages     = {50466--50494},
++  year      = {2025}
++}
++
++@book{hopcroft1979introduction,
++  author    = {Hopcroft, John E. and Ullman, Jeffrey D.},
++  title     = {Introduction to Automata Theory, Languages, and Computation},
++  publisher = {Addison-Wesley},
++  address   = {Reading, MA},
++  year      = {1979}
++}
++
++@article{kuroda1964classes,
++  author  = {Kuroda, S.-Y.},
++  title   = {Classes of Languages and Linear-Bounded Automata},
++  journal = {Information and Control},
++  volume  = {7},
++  number  = {2},
++  pages   = {207--223},
++  year    = {1964}
++}
++
++@article{chomsky1959certain,
++  author  = {Chomsky, Noam},
++  title   = {On Certain Formal Properties of Grammars},
++  journal = {Information and Control},
++  volume  = {2},
++  number  = {2},
++  pages   = {137--167},
++  year    = {1959}
++}
++
++@misc{dang2026benign,
++  author        = {Dang, Hung},
++  title         = {Enforcing Benign Trajectories: A Behavioral Firewall for
++                   Structured-Workflow {AI} Agents},
++  year          = {2026},
++  eprint        = {2604.26274},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.CR}
++}
++
++@misc{xiao2026contragent,
++  author        = {Xiao, Yifeng and Liu, Johnna and Nuzzo, Pierluigi},
++  title         = {Symbolic Temporal Supervision of {LLM} Agents Using Contracts},
++  year          = {2026},
++  eprint        = {2609.18128},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.AI}
++}
++
++@misc{yu2026nomos,
++  author        = {Yu, Min-Young and Kim, Tony and Choi, Jang Won},
++  title         = {{NOMOS}: Compiling Written Policies into Statically Verified
++                   Tool-Call Gates for {LLM} Agents},
++  year          = {2026},
++  eprint        = {2610.11030},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.CR}
++}
++
++@misc{anand2026mentor,
++  author        = {Anand, Ashwani and Chatzi, Ivi and Raha, Ritam and
++                   Schmuck, Anne-Kathrin},
++  title         = {{MENTOR}: Procedural Shielding of Tool-Using {LLM} Agents},
++  year          = {2026},
++  eprint        = {2610.17039},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.CL}
++}
++
++@misc{chen2026cedar,
++  author        = {Chen, Lekai and Velasquez, Alvaro and Trivedi, Ashutosh},
++  title         = {{CEDAR}: Automata as Verifiable Interfaces for
++                   Language-Guided Embodied Action},
++  year          = {2026},
++  eprint        = {2608.27797},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.AI}
++}
++
++@misc{cho2026automata,
++  author        = {Cho, Seonglae and Fernandez, Franklin Cardenoso and
++                   Mohammed, Umar and Wu, Zekun and {Da Costa}, Kleyton and
++                   Wicaksono, Ilham and Koshiyama, Adriano},
++  title         = {Automata from Agent Traces: Failure and Next-Step Prediction},
++  year          = {2026},
++  eprint        = {2608.23670},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.AI},
++  note          = {Accepted at NeurIPS 2026}
++}
++
++@misc{ferrando2026monitor,
++  author        = {Ferrando, Angelo},
++  title         = {One Monitor Does Not Fit All: Formalism-Agnostic Runtime
++                   Verification for Agentic {AI}},
++  year          = {2026},
++  eprint        = {2610.19818},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.AI}
++}
++
++@misc{zhou2026refusal,
++  author        = {Zhou, Duo},
++  title         = {The Refusal Loop: When Enforcement Undermines Authorization
++                   in {LLM} Agents},
++  year          = {2026},
++  eprint        = {2612.01151},
++  archivePrefix = {arXiv},
++  primaryClass  = {cs.CR}
++}
++
++@inproceedings{yang2024safetychip,
++  author    = {Yang, Ziyi and Raman, Shreyas S. and Shah, Ankit and Tellex, Stefanie},
++  title     = {Plug in the Safety Chip: Enforcing Constraints for {LLM}-driven Robot Agents},
++  booktitle = {2024 {IEEE} International Conference on Robotics and Automation ({ICRA})},
++  pages     = {14435--14442},
++  publisher = {IEEE},
++  year      = {2024}
++}
++
++@inproceedings{kambhampati2024llmmodulo,
++  author    = {Kambhampati, Subbarao and Valmeekam, Karthik and Guan, Lin and Verma, Mudit and Stechly, Kaya and Bhambri, Siddhant and Saldyt, Lucas Paul and Murthy, Anil B.},
++  title     = {Position: {LLMs} Can't Plan, But Can Help Planning in {LLM}-Modulo Frameworks},
++  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
++  series    = {Proceedings of Machine Learning Research},
++  volume    = {235},
++  pages     = {22895--22907},
++  publisher = {PMLR},
++  year      = {2024}
++}
++
++@inproceedings{botta2025query,
++  author    = {Botta, Edoardo and Li, Yuchen and Mehta, Aashay and Ash, Jordan T. and Zhang, Cyril and Risteski, Andrej},
++  title     = {On the Query Complexity of Verifier-Assisted Language Generation},
++  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
++  series    = {Proceedings of Machine Learning Research},
++  volume    = {267},
++  pages     = {5124--5155},
++  publisher = {PMLR},
+   year      = {2025}
+ }
++
++@article{ramadge1987supervisory,
++  author  = {Ramadge, P. J. and Wonham, W. M.},
++  title   = {Supervisory Control of a Class of Discrete Event Processes},
++  journal = {SIAM Journal on Control and Optimization},
++  volume  = {25},
++  number  = {1},
++  pages   = {206--230},
++  year    = {1987}
++}

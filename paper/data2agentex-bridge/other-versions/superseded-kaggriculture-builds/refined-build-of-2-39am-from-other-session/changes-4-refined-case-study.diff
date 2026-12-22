@@ -1,0 +1,193 @@
+--- /Users/sweeden/generalist-gaming-agent/reports/Trace-Language bridge paper with Kaggriculture case study 2026-12-22/latex/main.tex	2026-12-22 02:36:34
++++ /Users/sweeden/generalist-gaming-agent/reports/Trace-Language bridge paper refined case study 2026-12-22/latex/main.tex	2026-12-22 02:38:37
+@@ -51,6 +51,7 @@
+ \newtheorem{remark}{Remark}
+ 
+ \input{case_numbers.tex}
++\input{level_numbers.tex}
+ 
+ \newcommand{\G}{\mathcal{G}}
+ \newcommand{\V}{\mathcal{V}}
+@@ -96,8 +97,11 @@
+ recorded games shows that another competitor's public rule-based agent,
+ used unchanged, chose every unit operation; that our learned planner was
+ never loaded in competition; and that a three-state DFA over an
+-instrumented trace detects the missing component. We state which parts of
+-the case study are evidence and what it does not show.
++instrumented trace detects the missing component. A second guard, learned
++from the orders of winning players, did not separate winners from losers
++and lowered the margin of three of four agents when it was enforced. We
++state which parts of the case study are evidence and what it does not
++show.
+ \end{abstract}
+ 
+ %--------------------------------------------------------------------------
+@@ -152,15 +156,17 @@
+ \item A multi-agent case study on a Kaggle simulation competition: by
+ re-executing the submitted program on its recorded games we find where
+ its behavior came from and which of its components actually ran, and we
+-give a three-state monitor that exposes the missing one, with an
++give a three-state monitor that exposes the missing one. We also measure
++what enforcing a regular guard \emph{learned} from winners did to four
++agents. We give an
+ explicit account of what this does and does not show
+ (Section~\ref{sec:case}). The scripts and data are withheld during
+ anonymous review.
+ \end{enumerate}
+ 
+-We make no claim that a guard improves task performance, and the
+-monitor of the case study was written after the games and blocked
+-nothing; Section~\ref{sec:discussion} discusses the controlled
++We make no claim that a guard improves task performance: the monitor of
++the case study was written after the games and blocked nothing, and the
++learned guard we enforced improved no agent measurably; Section~\ref{sec:discussion} discusses the controlled
+ experiment such a claim would require.
+ 
+ \paragraph{Why this matters for agent experience data.}
+@@ -649,7 +655,7 @@
+ program followed by our layer of about 200 lines, which was to consult
+ the network. A local league on a build of this design reported 17 wins
+ and 1 loss. The league script we have kept imports each submission as a
+-Python module, which is not how the competition loads it (R2).
++Python module, which is not how the competition loads it (R3).
+ 
+ \paragraph{Method.}
+ We re-executed the submitted file on the recorded observations of
+@@ -710,7 +716,43 @@
+ \kgCashLess{} less than the core does in the same game, but its opponent
+ ends with \kgOppLess{} less.
+ 
+-\emph{R2, the planner never ran (evidence).}
++\emph{R2, from controllers to hands (evidence).}
++The core resolves into the levels of Table~\ref{tab:levels}. The router
++acts as a \emph{macrocontroller}: every game starts on one schedule,
++moves on day~7 to one of \lvRoutes{} that the first two shops select, and
++ends on a common closing schedule from day~28. Its choices form a finite,
++hence regular, language. The wrappers act as a \emph{microcontroller}
++that edits the schedule turn by turn. Below them, each hired hand has a
++list of operations of its own for the day. No two hands hired on the same
++day had the same list, and \lvHandSame\% of the \lvHandOrders{}
++operations that hands carried out are those the schedule holds for them.
++The farmer is one more scheduled unit: it neither directs the hands nor
++writes their lists. The number of hands has no limit in the rules, but
++the $n$th hire of a day costs the $n$th Fibonacci number, and the entry
++never hired more than \kgMaxHands{} in a day. A hand's list is the
++projection of the joint trace onto that hand, a single string, so by
++Remark~\ref{rem:projection} it supports no claim about the class of a
++``hand agent''.
++
++\begin{table}[t]
++\centering
++\small
++\begin{tabular}{@{}lp{0.24\columnwidth}p{0.48\columnwidth}@{}}
++\toprule
++Level & Decides & Measured in \kgGames{} games \\
++\midrule
++Router & schedule for the season & \lvRoutes{} schedules after the opening \\
++Wrappers & edits in each turn & units as scheduled in \lvUnitSame\% of turns, orders in \lvMarketSame\% \\
++Farmer & nothing & one scheduled unit \\
++Hands & nothing & \lvHandDays{} daily lists, \lvHandExact\% followed exactly \\
++\bottomrule
++\end{tabular}
++\caption{Levels of control in the entry. All decisions are made by one
++program. A list is counted once per hand and day.}
++\label{tab:levels}
++\end{table}
++
++\emph{R3, the planner never ran (evidence).}
+ The competition's loader executes the file in an empty namespace, where
+ \texttt{\_\_file\_\_} is undefined. Our layer used that name to find the
+ network's weights, inside a \texttt{try} block that catches every
+@@ -749,6 +791,53 @@
+ design, not a loss of performance: here the missing component would have
+ hurt.
+ 
++\paragraph{A guard learned from winners.}
++The monitor above encodes a property we chose. In an earlier study we
++learned one instead. The symbols are the verb and item of each market
++order (\lgSymbols{} symbols), a trace is one player's orders in one game
++day, and the guard accepts a day iff every pair of adjacent symbols
++occurs in \lgFitDays{} days played by the winners of 100 public games.
++This is a $k$-testable language with $k=2$ \citep{garcia1990inference}: it
++is regular, and here its DFA has \lgStates{} live states and
++\lgPairs{} permitted pairs. Enforced, it dropped each order that would
++leave the language and did not tell the agent. It is therefore a
++suppressing filter and not the loop of Algorithm~\ref{alg:loop}.
++
++\begin{table}[t]
++\centering
++\small
++\setlength{\tabcolsep}{2pt}
++\begin{tabular}{@{}lccr@{}}
++\toprule
++Agent & Free & Guarded & Change in margin \\
++\midrule
++Core & \lgCoreFree & \lgCoreBound & \lgCoreChange{} \lgCoreCI \\
++Later version & \lgLaterFree & \lgLaterBound & \lgLaterChange{} \lgLaterCI \\
++Core + network & \lgNetFree & \lgNetBound & \lgNetChange{} \lgNetCI \\
++Early agent & \lgEarlyFree & \lgEarlyBound & \lgEarlyChange{} \lgEarlyCI \\
++\bottomrule
++\end{tabular}
++\caption{Four agents (W--L--D, 48 games per cell) without a guard and
++with the guard learned from winners. Games are paired by opponent, seed
++and seat; brackets hold 95\% bootstrap intervals of the mean change.}
++\label{tab:learned}
++\end{table}
++
++\emph{R4, the learned guard fits winners but does not identify them
++(evidence).} On 50 held-out games it rejects \lgWin\% of winners' days and
++\lgLose\% of losers' days, and the interval of the difference includes
++zero. On the \kgGames{} re-executed games, none of which it was fitted
++to, it rejects \lvWinRej{} of \lvDays{} winners' days and \lvLoseRej{} of
++\lvDays{} losers' days. Enforcing it (Table~\ref{tab:learned}) lowered
++the margin of three agents, and the core lost all 48 games. For the core
++it dropped \lgCoreVeto{} orders, most of them purchases and sales of
++carrots, a crop cycle that the sampled winners did not play in that
++order. By construction the filter commits only permitted pairs, so what
++it commits stays a prefix of some accepted day, the property of
++Theorem~\ref{thm:loop}(1). What failed was the specification: the
++language described what some winners did and was enforced as if it
++described what a good player may do.
++
+ %--------------------------------------------------------------------------
+ \section{Discussion and Limitations}\label{sec:discussion}
+ 
+@@ -771,7 +860,12 @@
+ not every game it played. The monitor was written after the failure was
+ found. Ladder ratings rest on few games against different opponents, and
+ we use them only to compare identical and near-identical uploads. The
+-seeded games have a single opponent, the core. The account of how the
++seeded games have a single opponent, the core. The games of the learned
++guard use six seeds and four opponents, the core and three uploads that
++run the entry's program, one of them with the entry's own weights, and they import each agent
++as a module, so a planner that failed to load in competition could load
++there. Counts of agreement with a schedule do not say which wrapper made
++an edit. The account of how the
+ entry was built rests on coding-agent transcripts and file dates, which
+ do not cover the last two hours before the upload. Most of the behavior
+ we observe comes from code that others wrote, and we claim none of it.
+@@ -786,8 +880,9 @@
+ difference between arms is in steering (how often a run in which a
+ proposal was rejected still returns an accepted trace), and that is what
+ such a study
+-should measure. We have not run it, and this paper makes no claim that
+-depends on it.
++should measure. The learned guard of Section~\ref{sec:case} is not that
++experiment: its agents are rule-based and receive no feedback. We have not
++run it, and this paper makes no claim that depends on it.
+ 
+ %--------------------------------------------------------------------------
+ \section{Conclusion}
+@@ -801,8 +896,10 @@
+ feeds back, the loop's output need not even be contained in that
+ language. A multi-agent case study illustrates that a three-state guard
+ over an instrumented trace can expose a component that was missing in
+-deployment.
+-Whether it makes agents
++deployment, and that a guard learned from winners can keep every prefix
++safe and still cost games, because safety is relative to the language the
++guard is given.
++Whether a guard makes agents
+ \emph{better} is an empirical question that the controlled experiment of
+ Section~\ref{sec:discussion} would answer.
+ 

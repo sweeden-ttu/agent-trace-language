@@ -50,7 +50,9 @@
 \theoremstyle{remark}
 \newtheorem{remark}{Remark}
 
-\input{numbers.tex}
+\input{case_numbers.tex}
+\input{level_numbers.tex}
+\input{arch_numbers.tex}
 
 \newcommand{\G}{\mathcal{G}}
 \newcommand{\V}{\mathcal{V}}
@@ -89,16 +91,18 @@ closed under
 intersection with a regular language.
 Third, once rejections are fed back to the generator, the loop's output
 need not lie in $L(\G)\cap L(\V)$ at all; post-filtering and feedback
-are different compositions. We illustrate the framework on a case
-study, a \numDfaStates-state, \numDfaTransitions-transition DFA written
-for an ONNX-synthesis pipeline built for the NeuroGolf ARC-AGI
-competition (the competition notebook embeds a smaller DFA of its own).
-A \numTraceSteps-step trace of the pipeline, written as a
-description rather than logged from a run, is accepted at a cost of
-\numVerifyStepUs\,$\mu$s per symbol, and a bare transition-lookup loop
-takes \numLinRatio{} times as long on a \numLinFactor-fold longer input.
-We state plainly which parts of
-the case study are evidence and which hold by construction.
+are different compositions. We illustrate the framework on a
+multi-agent system, a program that played a farm-simulation competition
+by directing a farmer and up to \kgMaxHands{} hired hands in a market
+shared with an opponent. The program has two levels: a macrocontroller
+that selects a recorded season-long schedule, a finite and therefore
+regular language, and a microcontroller of 66 rule layers that edits the
+schedule turn by turn using the rival's observed play. We give the
+timetable of the schedules as a DFA over the hour of the day and the part
+of the season, which accepts \arLooPct\% of the turns of games it was not
+fitted to. In seeded games the schedule alone loses every game, each
+block of layers closes part of the gap, and most of the layers that act
+edit only market orders, where the rival's play is read.
 \end{abstract}
 
 %--------------------------------------------------------------------------
@@ -150,31 +154,33 @@ Feedback makes the loop a different agent, so its output can leave
 $L(\G)\cap L(\V)$ (Proposition~\ref{prop:feedback}). We also recall that
 projections of a trace language need not stay context-sensitive
 (Remark~\ref{rem:projection}).
-\item A case study (pipeline DFA, start and realized traces, and a
-script that regenerates every value in Table~\ref{tab:case} and every
-timing number in this paper) on the NeuroGolf ARC-AGI competition, with
-an explicit account of
-what it does and does not show (Section~\ref{sec:case}). The files are
-withheld during anonymous review.
+\item A multi-agent case study on a Kaggle simulation competition: an
+agent with a macrocontroller that selects a season-long schedule and a
+microcontroller of rule layers that edits it. We state its timetable as
+a DFA over the hour of the day and the part of the season, measure what
+each level and each family of layers contributes in seeded games, and
+use the theory to say what the architecture buys
+(Section~\ref{sec:case}). The scripts and data are withheld during
+anonymous review.
 \end{enumerate}
 
-We make no claim that the case study shows operations or agent roles
-emerging, or that the guard improves task performance;
-Section~\ref{sec:discussion} discusses the controlled experiment the
-latter claim would require.
+We make no claim that adding a guard improves task performance: the
+clock automaton of the case study describes the agent and was fitted
+after the games; Section~\ref{sec:discussion} discusses the controlled
+experiment such a claim would require.
 
 \paragraph{Why this matters for agent experience data.}
-In the case study a trace is a table with one row per step, holding an
-operation symbol such as \op{BUILD\_ONNX} or \op{SUBMIT} and the agent
-role (a free-text label) that issued it, and the verifier is an
-executable check whose DFA reads only the symbol column. This makes
-three data questions concrete: what a
-trace schema must record for such a check to mean something
+In the case study a trace is the turn-by-turn record of every unit's
+operation, every market order and the events of the components that are
+meant to decide them, and the verifier is an executable check over it.
+This makes three data questions concrete: what a trace schema must
+record for such a check to mean something
 (Section~\ref{sec:discussion}); what an executable check guarantees
 that a model-based judge does not (Theorem~\ref{thm:loop},
 Table~\ref{tab:ladder}); and when a stored trace can serve as a
-regression test (checking the case-study trace against the alphabet
-exposed a mislabelled step, Section~\ref{sec:case}).
+regression test (re-executing the submitted program on recorded games
+attributes every edit of every turn to the layer that made it,
+Section~\ref{sec:case}).
 
 %--------------------------------------------------------------------------
 \section{Related Work}
@@ -228,7 +234,10 @@ also use.
 unsafe actions of a learning agent with respect to a temporal-logic
 specification. Reward machines expose task structure to an RL agent as
 a finite automaton \citep{icarte2018reward}. Both assume a model of the
-environment or an agent trained with the automaton. We assume neither:
+environment or an agent trained with the automaton.
+\citet{elsayedaly2021shielding} carry shields to multi-agent
+reinforcement learning, with one shield over the joint action or several
+over groups of agents. We assume neither a model nor training:
 the generator is a black box, such as an off-the-shelf LLM loop, and
 the only interface is the operation symbol it emits.
 
@@ -327,7 +336,7 @@ homomorphism \citep{hopcroft1979introduction}.
 %--------------------------------------------------------------------------
 \section{Agents as Trace Languages}\label{sec:traces}
 
-\begin{definition}[Agent]
+\begin{definition}[Agent]\label{def:agent}
 Fix an operation alphabet $\Sigma$ whose symbols name effectful tool
 calls. An \emph{agent} is a tuple
 $\A=(\Sigma_\A,C_\A,c_0,X_\A,\Delta_\A,F_\A)$ with
@@ -597,169 +606,194 @@ candidate trace.}
 \end{table}
 
 %--------------------------------------------------------------------------
-\section{Case Study: A Pipeline DFA for NeuroGolf}\label{sec:case}
+\section{Case Study: Two Levels of Control in a Multi-Agent Farm}\label{sec:case}
 
 \paragraph{Task.}
-In the NeuroGolf ARC-AGI competition, run on Kaggle in 2026, a
-submission contains one ONNX graph per ARC task. A graph scores only if it
-reproduces the task's outputs, and cheaper graphs score more. A
-submission pipeline must therefore analyze tasks, build graphs, shrink
-them, verify them against training, test and generated examples, cost
-them, assemble a bundle and package it. Getting this order wrong wastes
-a daily submission.
+Kaggriculture is a Kaggle simulation competition run in 2026
+\citep{kaggle2026kaggriculture}, in which two players run farms side by
+side for one season of 30 days. A day has 24 hourly turns. In each turn a
+player's farmer and every hired hand take one operation each, and the
+player places up to ten market orders. Hands are hired by the day: the
+$n$th hire of a day costs the $n$th Fibonacci number, and all hands
+leave at midnight. Crops must be watered and animals fed every day. Both
+players trade in one market, whose prices react to what is sold, and the
+player with more money at the end wins.
 
-\paragraph{Verifier.}
-The verifier $\V$ is a DFA, given as an explicit transition table, over
-an enumerated alphabet of \numOpSymbols{} operation symbols. It has
-\numDfaStates{} states (the lifecycle stages \op{INIT} and
-\op{ANALYZED}, three pre-build stages for data preparation, learning and
-architecture search, \op{BUILT}, \op{OPTIMIZED}, eight verification
-stages, \op{COSTED}, \op{BLENDED}, \op{PACKAGED} and \op{SUBMITTED},
-plus \op{REJECTED} and the implicit sink \op{ERROR}) and
-\numDfaTransitions{} explicit transitions. Accepting states are
-\op{PACKAGED} and \op{SUBMITTED}, and in the DFA the dead states are
-exactly \op{REJECTED} and \op{ERROR}. The implementation additionally
-requires at least one graph-optimization symbol on the trace, and it
-fails if code or log text passed to it contains the string ``not
-found''. The first condition is regular but is checked only at the end
-of the trace. It adds one dead state to the product automaton
-(\op{SUBMITTED} reached with no optimization symbol), so the dead-state
-test of Algorithm~\ref{alg:loop} must be taken on that product. The
-second condition is external to the trace, and no such text is passed
-for the verdict in Table~\ref{tab:case}. This \numDfaStates-state DFA is
-the one in the current version of the authors' code. The competition
-notebook embeds its own DFA rather than this one: the current notebook
-has a 16-state DFA over a partly different alphabet, and the runs behind
-the score in P4 below embedded an earlier, 13-state version with 83
-transitions.
+\paragraph{The agent.}
+The entry is one program that directs the farmer and up to \kgMaxHands{}
+hands; the units have no policies of their own. It has two levels of
+control. The \emph{macrocontroller} holds complete seasons recorded
+turn by turn, which we call schedules. Every game opens on the same
+schedule, on day~7 the first two shops that have opened select one of 20
+schedules for the main season, and from day~28 every game follows one
+closing schedule. The \emph{microcontroller} is a chain of 66 rule
+layers. In each turn the schedule proposes a joint action, and each layer
+reads the observation and the action handed up from below and may edit
+it; a layer that fails returns the action below it unchanged. Both levels
+are a public rule-based agent \citep{haideptry2026hybrid} and the
+community layers it credits, used unchanged; the last layer, which edits
+market orders only, is ours. On the competition ladder the entry won 33 of its 38 games, among them
+a game against a team that finished 20th of 10{,}148, and reached a
+rating of 2{,}056, which only 558 of the 10{,}148 teams exceeded at the
+end of the competition (top 6\%).
 
-\paragraph{Traces.}
-The \emph{start trace} is a \numStartRows-step skeleton of the pipeline
-over \numStartOps{} operation symbols and \numStartAgents{} agent roles.
-It is a copy of a baseline-architecture table, written rather than
-logged, and it was added to the project after the first version of the
-realized trace, so the comparisons in P2 and P3 below are not
-before-and-after measurements. The \emph{realized trace} is a
-\numTraceSteps-step trace over \numTraceOps{} operation symbols and
-\numTraceAgents{} agent roles. It is not an instrumented log: it was
-written as a description of the pipeline, from the pipeline's notebook
-and its planned architecture, and its first committed version, of 34
-steps, postdates the runs behind the score in P4; it was later extended
-to \numTraceSteps{} steps and revised. It covers four of the 400 tasks.
-Eight of its steps (data augmentation, few-shot learning, tree search,
-hyperparameter tuning, AutoML selection, self-attention, ensembling and
-transfer learning) come from the planned architecture rather than from
-code that a run executed, and its per-task build steps
-describe solvers that the project's notes record as added after those
-runs or as still planned, so it describes the pipeline's intended
-structure, not the scored runs. Each trace is stored as a table (a CSV
-file) in which a row records an operation symbol and the role that
-issued it; a role is a free-text label, and the DFA reads only the
-symbol.
+\paragraph{Trace language.}
+One turn is one step in the sense of Definition~\ref{def:agent}: it emits
+the operation of each unit and then the market orders, each tagged with
+its unit. The macrocontroller alone is an agent whose trace language is
+finite, one opening followed by one of 20 main seasons and one closing,
+hence regular. The microcontroller receives percepts, the rival's stock
+and the prices of every turn, so by Proposition~\ref{prop:feedback} the
+language of the two levels together need not lie inside the
+macrocontroller's.
 
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{@{}lr@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lc@{\hspace{4pt}}ccc@{}}
 \toprule
-Quantity & Value \\
+Symbol & \makebox[91.2pt][s]{0\hfill 6\hfill 12\hfill 18\hfill 23} & O & M & C \\
 \midrule
-DFA states / explicit transitions & \numDfaStates{} / \numDfaTransitions{} \\
-Operation symbols in the alphabet & \numOpSymbols{} \\
-Start: steps / symbols / roles & \numStartRows{} / \numStartOps{} / \numStartAgents{} \\
-Realized: steps / symbols / roles & \numTraceSteps{} / \numTraceOps{} / \numTraceAgents{} \\
-New symbols / roles vs.\ start & \numNewOps{} / \numNewAgents{} \\
-Verdict on realized trace & \numTraceAccepted{} (\op{\numTraceFinal}) \\
-Median per call (IQR), $\mu$s & \numVerifyCallUs{} (\numVerifyCallIqrLo--\numVerifyCallIqrHi) \\
-Per symbol (median call\,$\div$\,steps), $\mu$s & \numVerifyStepUs \\
+\arClockRows
 \bottomrule
 \end{tabular}
-\caption{Case-study statistics. Every value is generated by one script
-from the case-study files (Python \numPyVersion{}, \numCpu{},
-\numTimingReps{} timed calls).}
-\label{tab:case}
+\caption{The clock language of the entry, read off \kgGames{} recorded
+games. Each bar gives how often the symbol occurred at that hour of the
+day, scaled to the symbol's busiest hour; no bar means never. O, M and C
+mark the opening (days 1--6), the main season and the closing (days
+28--30).}
+\label{tab:clock}
 \end{table}
 
-\paragraph{Results.}
-Table~\ref{tab:case} reports the case-study numbers. We discuss them,
-together with the task outcome, as four items \mbox{(P1--P4)} and say
-for each
-whether it is evidence. The case study
-checks a finished trace: no rejection was fed back to a generator, so
-it illustrates the verifier and its cost (Theorem~\ref{thm:loop}(4)),
-not the feedback loop of Algorithm~\ref{alg:loop} or
-Proposition~\ref{prop:feedback}.
+\paragraph{A clock language.}
+The schedules impose a timetable, which Table~\ref{tab:clock} shows as
+one row per symbol. Hands are hired at hour~0 (\arHireZero\% of hires)
+and never after hour~4, and no hand acts before hour~1. Hands make
+\arPickupEarly\% of their pickups in hours 1 to~3. A
+hand's first watering comes at a median hour of~8 and before noon on
+\arFirstWaterNoon\% of \arFirstWaterDays{} hand-days; watering then runs
+all day, with a second peak at hour~23 after the day's last planting. The season
+has rules of the same kind: the farmer neither harvests, fertilizes nor
+digs in the opening, land is bought only in the main season and only at
+hours 1 and~6, melon seed is bought only in the opening and melons are
+sold only in the main season, and no animal is bought in the closing.
 
-\emph{P1, verifier cost (evidence).} Verifying the realized trace takes
-a median of \numVerifyCallUs\,$\mu$s per call, or \numVerifyStepUs\,$\mu$s
-per symbol, in pure Python. Timing a bare transition-lookup loop, which
-unlike the verifier keeps its state on a missing transition, on the
-realized symbol sequence repeated up to \numLinFactor{} times
-(\numLinShortSteps{} to \numLinLongSteps{} symbols) gives
-\numLinShortUs\,$\mu$s and \numLinLongUs\,$\mu$s, a factor of
-\numLinRatio{} (from the unrounded medians) for a \numLinFactor-fold
-longer input, consistent with Theorem~\ref{thm:loop}(4). Monitoring the
-whole \numTraceSteps-step trace thus costs tens of microseconds.
+We state the timetable as a guard. Let $\mathcal{C}$ be the DFA whose
+states are the pairs of a part of the season and an hour, \arStates{} in
+all, with a dead state. It reads a turn symbol by symbol, moves to the
+dead state on a symbol that was never seen in its state, and advances
+the hour at the end of the turn. Of \arPairsAll{} pairs of a state and
+one of \arAlphabet{} symbols it permits \arPairs. It is regular by
+construction, so Theorem~\ref{thm:loop} applies to it. Fitted to 14 games
+and run on the remaining one, in turn for each game, it accepts
+\arLooPct\% of \kgTurns{} turns and \arLooDays{} of \arLooDaysAll{} whole
+days.
 
-\emph{P2, alphabet growth (by construction).} The realized trace uses
-\numNewOps{} operation symbols absent from the start trace. All of them
-are members of the verifier's enumerated \numOpSymbols-symbol
-alphabet, and eight were added to the alphabet in the same revision
-that added the trace rows using them. The DFA states and transitions
-that accept those rows were added in the same revision, and no committed
-version of the realized trace was a word over the verifier's alphabet
-before the correction described below, so its accepted verdict in
-Table~\ref{tab:case} also holds by construction. The appearance of the
-new symbols shows only that the realized trace covers more of the
-specification than the skeleton does. It does not show that any
-generator invented operations.
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcr@{}}
+\toprule
+Agent & W--L--D & Margin \\
+\midrule
+Schedule alone & \abTapeW--\abTapeL--\abTapeD & \abTapeMargin \\
+\quad with 1 layer (schedule repair) & \abRepairW--\abRepairL--\abRepairD & \abRepairMargin \\
+\quad with 23 layers & \abQuarterW--\abQuarterL--\abQuarterD & \abQuarterMargin \\
+\quad with 35 layers & \abHalfW--\abHalfL--\abHalfD & \abHalfMargin \\
+\quad with 43 layers & \abMidW--\abMidL--\abMidD & \abMidMargin \\
+\quad with 57 layers & \abLateW--\abLateL--\abLateD & \abLateMargin \\
+65 layers, no hand alignment & \abNoAlignW--\abNoAlignL--\abNoAlignD & \abNoAlignMargin \\
+\midrule
+65 layers (public agent) & \kgCoreWin--\kgCoreLoss--\kgCoreDraw & \kgCoreMargin \\
+66 layers (entry) & \kgEntryWin--\kgEntryLoss--\kgEntryDraw & \kgEntryMargin \\
+\bottomrule
+\end{tabular}
+\caption{What each level adds. Every agent plays the complete public
+agent in seeded games, in both seats; the margin is the median
+difference in final money. Rows above the rule: \abTapeN{} games each;
+below: \kgSeedGames{} games each, on other seeds.}
+\label{tab:ablate}
+\end{table}
 
-\emph{P3, new agent roles (by construction).} The realized trace has
-\numNewAgents{} agent roles absent from the start trace (for example a
-cost grader and a packager). The DFA requires \op{PACKAGED} before
-\op{SUBMITTED}, so any accepted trace contains a packaging step,
-whatever role is recorded for it. It does not require a cost step,
-because it allows blending directly from \op{OPTIMIZED} and from the
-verification stage for generated examples. Since the trace was
-written rather than recorded, the presence of either role is not
-evidence that roles emerged.
+\emph{R1, the macrocontroller supplies the timetable.}
+We re-executed the submitted file on the recorded observations of
+\kgGames{} of its games (\kgTurns{} turns, \kgUnitOps{} unit operations,
+\kgOrders{} market orders) and reproduced \kgMatch{} joint actions. The
+units did what the schedule held for them in \lvUnitSame\% of turns, and
+\lvHandSame\% of the operations of hands are the scheduled ones. Of
+116{,}676 symbols played, 99.2\% are permitted by a clock language fitted
+to the schedules alone, without any game. The macrocontroller thus
+fixes when each kind of operation can happen, and the microcontroller
+edits inside that timetable. Its second contribution is the choice of
+season. The 20 main-season schedules differ widely, a median pair
+agreeing on 57\% of turns. Each is a complete plan for the shops of its game, so the agent commits
+on day~7 to a season that has already been played to the end.
 
-\emph{P4, task outcome (not attributed).} Earlier versions of this
-pipeline were submitted and scored on the public leaderboard; we
-withhold the score during anonymous review. It came mostly from blending
-publicly released ONNX bundles (the graphs for 398 of the 400 tasks). In
-the notebook behind it, the DFA could only print messages, or stop the
-run on a fixed symbol list before any graph was built, so it did not
-select or change the submitted graphs, and we have no controlled
-comparison against the same pipeline without the guard. We therefore do
-not attribute the score to the verifier.
+\emph{R2, the microcontroller converts the schedule into wins.}
+Table~\ref{tab:ablate} adds the layers from the bottom. The deficit
+against the complete agent shrinks with every block of layers and
+reaches zero only with all 65, and our 66th layer turns draws into wins
+by a small margin (median \kgEntryMarginAbs{} on about \kgCoreCash{}).
+The layers are not equal. In the recorded games \arLayersActive{} of the
+66 changed at least one action, \arLayersMarketOnly{} of them market
+orders only. Table~\ref{tab:family} groups them by feature. \emph{Schedule
+repair} is the only family that works all season on units and market
+alike: it realigns hands with their schedule. The layers above depend on it: switching
+off that alignment costs more than any other change we made. \emph{Sale
+timing}, the largest family, never moves a unit. It removes more than
+twice as many orders as it adds (3{,}242 against 1{,}347), because it
+moves and reorders sales rather than adding them; several of its layers
+forecast the rival's sales. \emph{Crops and inputs} and
+\emph{livestock} edit units in the second half of the season, the first
+by substitution inside the timetable (water becomes fertilize, wheat
+becomes carrot), the second mostly by suppression (678 scheduled feedings are dropped). \emph{Storage} is bound to the clock: more than
+half of its edits fall in the last four hours, before the midnight drop
+into the shed. The last family acts only on the first and the last day.
 
-\paragraph{What the guard checks.}
-The DFA rejects some out-of-order pipelines, such as verifying before
-building, blending directly after the test check, or submitting before
-packaging. It does not reject every ordering one would want to forbid:
-it accepts a pipeline that blends, packages and submits an optimized
-graph with no verification or cost step. Because it reads only symbols,
-not task identifiers, it checks the order of the interleaved sequence
-rather than of each task: a task that was never built can be verified
-after another task's cost step. In the notebook behind the score in P4,
-the embedded DFA was stepped, as the notebook ran, on symbols hard-coded
-at fixed
-points in the code, each emitted once per phase rather than per task and
-regardless of the phase's result; a violation was only printed and did
-not stop the run. For example, \op{VERIFY\_TRAIN}, \op{VERIFY\_TEST} and
-\op{VERIFY\_ARC\_GEN} are emitted after a structural check of three
-graphs that runs no examples and whose result is not used. The only DFA
-check that could stop the run was a pre-flight check of a symbol list
-fixed in the code, made before any graph was built. While this paper's
-files were being prepared, the realized trace's packaging step was found
-to have been edited to a symbol outside the alphabet; the symbol was
-corrected, and the corrected trace is the one in Table~\ref{tab:case}.
-The start trace
-still contains a checkpoint symbol (\op{SAVE\_MODEL}) that is not in
-the alphabet, so the skeleton is not itself a word over $\V$'s
-alphabet, and the DFA rejects it even with that symbol removed. We
-report this rather than edit it away.
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrcr@{}}
+\toprule
+Feature family & $n$ & Unit & Mkt & Days & Late \\
+\midrule
+\arFamilyRows
+\bottomrule
+\end{tabular}
+\caption{Features of the microcontroller in \kgGames{} recorded games:
+layers that edited ($n$), turns per game in which the family changed a
+unit operation or the market orders, the days holding the middle 90\% of
+its edits, and the share of edits in hours 20--23.}
+\label{tab:family}
+\end{table}
+
+\emph{R3, what the architecture buys, in the terms of the theory.}
+(i)~\emph{Prefix safety by construction.} Every schedule is a complete
+season, so whatever the macrocontroller has committed is a prefix of a
+season that was played to the end, which is the property of
+Theorem~\ref{thm:loop}(1) for its finite language, and checking a turn
+against $\mathcal{C}$ costs one table lookup per symbol. An agent that chooses each turn from the current state alone has
+no such guarantee: nothing ensures that the hands it hires at hour~0
+have a day of work that ends with every plant watered.
+(ii)~\emph{A bounded answer to every failure.} A layer that fails hands
+back the action below it, and the chain bottoms out in the schedule, so
+a turn costs at most 66 calls and always returns an action. This is the retry of Algorithm~\ref{alg:loop} with the
+schedule as the generator's second answer, and the query bound of
+Theorem~\ref{thm:loop}(3) holds for it.
+(iii)~\emph{Feedback only where it pays.} The unit level stays almost
+regular, while the market level reacts to the rival. By
+Proposition~\ref{prop:feedback} the composed language leaves the
+macrocontroller's, and Table~\ref{tab:ablate} shows that this is where
+the wins are: the regular part alone loses every game.
+(iv)~\emph{The language identifies the architecture.} Run on the
+opponents of the same \kgGames{} games, $\mathcal{C}$ accepts between
+\arOppLowLo\% and \arOppLowHi\% of the turns of \arOppLow{} opponents,
+all of whom lost, and at least \arOppHighLo\% of the turns of the other
+\arOppHigh, whose play fits the same timetable; against those the entry
+won 7 of 12 games. Among agents that share the timetable, the market
+layers decide.
 
 %--------------------------------------------------------------------------
 \section{Discussion and Limitations}\label{sec:discussion}
@@ -769,30 +803,26 @@ The guarded-loop guarantees of Theorem~\ref{thm:loop} are independent
 of the generator, which is the property one wants when the generator is
 an LLM whose class is, at best, an idealized upper bound. They are also
 modest: a regular guard can enforce \emph{ordering} of operations, not
-their \emph{content}. A trace containing \op{VERIFY\_TRAIN} shows that a
-verification symbol was emitted, not that the graph passed: in the case
-study's competition notebook the three verification symbols are emitted
-after a structural check of three graphs that runs no examples
-(Section~\ref{sec:case}). Closing that
+their \emph{content}. The clock automaton of Section~\ref{sec:case} says when a hand may
+water, not whether watering that plant was worth the turn. Closing that
 gap requires binding each symbol to an observable effect, such as a test
-result or a file hash, emitted by the tool rather than by the generator,
-so that the generator cannot forge it. In data terms this is a
-provenance requirement on the trace schema.
+result or a file hash, emitted by the tool or component itself rather
+than by its caller, so that the caller cannot forge it. In data terms
+this is a provenance requirement on the trace schema.
 
 \paragraph{Threats to validity.}
-The case study is a single pipeline, developed over many runs and
-submissions and described by one realized trace that was written as a
-description rather than recorded by an instrumented harness. The
-alphabet and DFA were developed together with the pipeline, under the
-same authors' direction and partly by an LLM coding agent (see the
-statement on generative AI at the end of the paper), and both were
-extended after the runs behind the score in P4, so the verifier is not
-an independent specification of the pipeline. Timing was
-measured on a different machine from the one that
-ran the competition pipeline; the numbers are regenerated by a
-script and should be read as orders of magnitude. The
-competition score is a public-leaderboard value and is dominated by
-public bundles.
+The case study is one entry in one competition, and most of its behavior
+comes from code that others wrote, which we analyze and do not claim. We
+re-executed \kgGames{} of its public games, not every game it played.
+The clock automaton was fitted to those games after they were played; we
+test it on held-out games, but it describes this agent and is not a rule
+of the game. The seeded games have a single opponent, the complete
+public agent, so they measure what a level adds against that agent and
+not on the ladder. The rows of Table~\ref{tab:ablate} that remove layers
+remove them from the top, so they give the joint effect of a block and
+not the effect of each layer. The families of Table~\ref{tab:family} are
+our grouping, made from what each layer edits and from its source
+comments.
 
 \paragraph{The experiment this framework needs.}
 The claim that a regular guard \emph{improves} an LLM agent is
@@ -804,8 +834,9 @@ Proposition~\ref{prop:feedback} suggests that the interesting
 difference between arms is in steering (how often a run in which a
 proposal was rejected still returns an accepted trace), and that is what
 such a study
-should measure. We have not run it, and this paper makes no claim that
-depends on it.
+should measure. The case study is not that experiment: its agent is rule-based and its
+layers fall back without being told why. We have not
+run it, and this paper makes no claim that depends on it.
 
 %--------------------------------------------------------------------------
 \section{Conclusion}
@@ -817,10 +848,12 @@ safety, sound outputs, a bound on generator queries and constant-space
 monitoring, for a generator of any class. The answer is not decidability
 of the post-filtered language $L(\G)\cap L(\V)$, and once the guard
 feeds back, the loop's output need not even be contained in that
-language. A pipeline DFA written
-for an ONNX-synthesis competition illustrates that such a guard is
-cheap to run and rejects some, but not all, ordering errors.
-Whether it makes agents
+language. A multi-agent case study illustrates the division of labor
+that these results suggest: a macrocontroller whose schedules form a
+finite language fixes a timetable that a 72-state automaton can check,
+and a microcontroller that receives feedback from the market supplies
+what the schedule alone cannot, the wins.
+Whether a guard makes agents
 \emph{better} is an empirical question that the controlled experiment of
 Section~\ref{sec:discussion} would answer.
 
@@ -828,15 +861,13 @@ Section~\ref{sec:discussion} would answer.
 \section*{Use of Generative AI}
 
 At the authors' direction, an AI coding assistant (Claude Code, by
-Anthropic) drafted the text of this paper and the script that generates
-the values in Table~\ref{tab:case} and the timings in the text, and
-corrected the packaging symbol of the realized trace
-(Section~\ref{sec:case}). The same assistant was later used to check
-the paper against that code and against the cited sources, and to
-revise the text. An LLM coding agent (OpenCode) was also used, at the
-authors' direction, to edit and run the competition notebook, to submit
-its output, and to edit the alphabet and DFA code. The authors are
-responsible for the entire content of the paper.
+Anthropic) drafted the text of this paper, wrote and ran the scripts of
+the case study, including its clock automaton and its seeded games, and
+checked the paper against the recorded games and the cited sources. The
+competition entry itself was assembled by LLM coding agents that the
+authors directed, around a public agent written by others
+(Section~\ref{sec:case}). The authors are responsible for the entire
+content of the paper.
 
 \bibliography{refs}
 

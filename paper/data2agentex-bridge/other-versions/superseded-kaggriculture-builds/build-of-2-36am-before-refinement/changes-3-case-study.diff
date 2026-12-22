@@ -1,0 +1,534 @@
+diff --git a/paper/aaai/main.tex b/paper/aaai/main.tex
+index 8ef01bd..a7fb776 100644
+--- a/paper/aaai/main.tex
++++ b/paper/aaai/main.tex
+@@ -50,7 +50,7 @@
+ \theoremstyle{remark}
+ \newtheorem{remark}{Remark}
+ 
+-\input{numbers.tex}
++\input{case_numbers.tex}
+ 
+ \newcommand{\G}{\mathcal{G}}
+ \newcommand{\V}{\mathcal{V}}
+@@ -89,16 +89,15 @@ closed under
+ intersection with a regular language.
+ Third, once rejections are fed back to the generator, the loop's output
+ need not lie in $L(\G)\cap L(\V)$ at all; post-filtering and feedback
+-are different compositions. We illustrate the framework on a case
+-study, a \numDfaStates-state, \numDfaTransitions-transition DFA written
+-for an ONNX-synthesis pipeline built for the NeuroGolf ARC-AGI
+-competition (the competition notebook embeds a smaller DFA of its own).
+-A \numTraceSteps-step trace of the pipeline, written as a
+-description rather than logged from a run, is accepted at a cost of
+-\numVerifyStepUs\,$\mu$s per symbol, and a bare transition-lookup loop
+-takes \numLinRatio{} times as long on a \numLinFactor-fold longer input.
+-We state plainly which parts of
+-the case study are evidence and which hold by construction.
++are different compositions. We illustrate the framework on a
++multi-agent system, a program that played a farm-simulation competition
++by directing a farmer and up to \kgMaxHands{} hired hands in a market
++shared with an opponent. Re-executing the submitted program on its
++recorded games shows that another competitor's public rule-based agent,
++used unchanged, chose every unit operation; that our learned planner was
++never loaded in competition; and that a three-state DFA over an
++instrumented trace detects the missing component. We state which parts of
++the case study are evidence and what it does not show.
+ \end{abstract}
+ 
+ %--------------------------------------------------------------------------
+@@ -150,31 +149,31 @@ Feedback makes the loop a different agent, so its output can leave
+ $L(\G)\cap L(\V)$ (Proposition~\ref{prop:feedback}). We also recall that
+ projections of a trace language need not stay context-sensitive
+ (Remark~\ref{rem:projection}).
+-\item A case study (pipeline DFA, start and realized traces, and a
+-script that regenerates every value in Table~\ref{tab:case} and every
+-timing number in this paper) on the NeuroGolf ARC-AGI competition, with
+-an explicit account of
+-what it does and does not show (Section~\ref{sec:case}). The files are
+-withheld during anonymous review.
++\item A multi-agent case study on a Kaggle simulation competition: by
++re-executing the submitted program on its recorded games we find where
++its behavior came from and which of its components actually ran, and we
++give a three-state monitor that exposes the missing one, with an
++explicit account of what this does and does not show
++(Section~\ref{sec:case}). The scripts and data are withheld during
++anonymous review.
+ \end{enumerate}
+ 
+-We make no claim that the case study shows operations or agent roles
+-emerging, or that the guard improves task performance;
+-Section~\ref{sec:discussion} discusses the controlled experiment the
+-latter claim would require.
++We make no claim that a guard improves task performance, and the
++monitor of the case study was written after the games and blocked
++nothing; Section~\ref{sec:discussion} discusses the controlled
++experiment such a claim would require.
+ 
+ \paragraph{Why this matters for agent experience data.}
+-In the case study a trace is a table with one row per step, holding an
+-operation symbol such as \op{BUILD\_ONNX} or \op{SUBMIT} and the agent
+-role (a free-text label) that issued it, and the verifier is an
+-executable check whose DFA reads only the symbol column. This makes
+-three data questions concrete: what a
+-trace schema must record for such a check to mean something
++In the case study a trace is the turn-by-turn record of every unit's
++operation, every market order and the events of the components that are
++meant to decide them, and the verifier is an executable check over it.
++This makes three data questions concrete: what a trace schema must
++record for such a check to mean something
+ (Section~\ref{sec:discussion}); what an executable check guarantees
+ that a model-based judge does not (Theorem~\ref{thm:loop},
+ Table~\ref{tab:ladder}); and when a stored trace can serve as a
+-regression test (checking the case-study trace against the alphabet
+-exposed a mislabelled step, Section~\ref{sec:case}).
++regression test (re-executing the submitted program on recorded games
++exposed a component that never ran, Section~\ref{sec:case}).
+ 
+ %--------------------------------------------------------------------------
+ \section{Related Work}
+@@ -228,7 +227,10 @@ also use.
+ unsafe actions of a learning agent with respect to a temporal-logic
+ specification. Reward machines expose task structure to an RL agent as
+ a finite automaton \citep{icarte2018reward}. Both assume a model of the
+-environment or an agent trained with the automaton. We assume neither:
++environment or an agent trained with the automaton.
++\citet{elsayedaly2021shielding} carry shields to multi-agent
++reinforcement learning, with one shield over the joint action or several
++over groups of agents. We assume neither a model nor training:
+ the generator is a black box, such as an off-the-shelf LLM loop, and
+ the only interface is the operation symbol it emits.
+ 
+@@ -327,7 +329,7 @@ homomorphism \citep{hopcroft1979introduction}.
+ %--------------------------------------------------------------------------
+ \section{Agents as Trace Languages}\label{sec:traces}
+ 
+-\begin{definition}[Agent]
++\begin{definition}[Agent]\label{def:agent}
+ Fix an operation alphabet $\Sigma$ whose symbols name effectful tool
+ calls. An \emph{agent} is a tuple
+ $\A=(\Sigma_\A,C_\A,c_0,X_\A,\Delta_\A,F_\A)$ with
+@@ -597,65 +599,66 @@ candidate trace.}
+ \end{table}
+ 
+ %--------------------------------------------------------------------------
+-\section{Case Study: A Pipeline DFA for NeuroGolf}\label{sec:case}
++\section{Case Study: A Multi-Agent Farm with a Missing Component}\label{sec:case}
+ 
+ \paragraph{Task.}
+-In the NeuroGolf ARC-AGI competition, run on Kaggle in 2026, a
+-submission contains one ONNX graph per ARC task. A graph scores only if it
+-reproduces the task's outputs, and cheaper graphs score more. A
+-submission pipeline must therefore analyze tasks, build graphs, shrink
+-them, verify them against training, test and generated examples, cost
+-them, assemble a bundle and package it. Getting this order wrong wastes
+-a daily submission.
+-
+-\paragraph{Verifier.}
+-The verifier $\V$ is a DFA, given as an explicit transition table, over
+-an enumerated alphabet of \numOpSymbols{} operation symbols. It has
+-\numDfaStates{} states (the lifecycle stages \op{INIT} and
+-\op{ANALYZED}, three pre-build stages for data preparation, learning and
+-architecture search, \op{BUILT}, \op{OPTIMIZED}, eight verification
+-stages, \op{COSTED}, \op{BLENDED}, \op{PACKAGED} and \op{SUBMITTED},
+-plus \op{REJECTED} and the implicit sink \op{ERROR}) and
+-\numDfaTransitions{} explicit transitions. Accepting states are
+-\op{PACKAGED} and \op{SUBMITTED}, and in the DFA the dead states are
+-exactly \op{REJECTED} and \op{ERROR}. The implementation additionally
+-requires at least one graph-optimization symbol on the trace, and it
+-fails if code or log text passed to it contains the string ``not
+-found''. The first condition is regular but is checked only at the end
+-of the trace. It adds one dead state to the product automaton
+-(\op{SUBMITTED} reached with no optimization symbol), so the dead-state
+-test of Algorithm~\ref{alg:loop} must be taken on that product. The
+-second condition is external to the trace, and no such text is passed
+-for the verdict in Table~\ref{tab:case}. This \numDfaStates-state DFA is
+-the one in the current version of the authors' code. The competition
+-notebook embeds its own DFA rather than this one: the current notebook
+-has a 16-state DFA over a partly different alphabet, and the runs behind
+-the score in P4 below embedded an earlier, 13-state version with 83
+-transitions.
+-
+-\paragraph{Traces.}
+-The \emph{start trace} is a \numStartRows-step skeleton of the pipeline
+-over \numStartOps{} operation symbols and \numStartAgents{} agent roles.
+-It is a copy of a baseline-architecture table, written rather than
+-logged, and it was added to the project after the first version of the
+-realized trace, so the comparisons in P2 and P3 below are not
+-before-and-after measurements. The \emph{realized trace} is a
+-\numTraceSteps-step trace over \numTraceOps{} operation symbols and
+-\numTraceAgents{} agent roles. It is not an instrumented log: it was
+-written as a description of the pipeline, from the pipeline's notebook
+-and its planned architecture, and its first committed version, of 34
+-steps, postdates the runs behind the score in P4; it was later extended
+-to \numTraceSteps{} steps and revised. It covers four of the 400 tasks.
+-Eight of its steps (data augmentation, few-shot learning, tree search,
+-hyperparameter tuning, AutoML selection, self-attention, ensembling and
+-transfer learning) come from the planned architecture rather than from
+-code that a run executed, and its per-task build steps
+-describe solvers that the project's notes record as added after those
+-runs or as still planned, so it describes the pipeline's intended
+-structure, not the scored runs. Each trace is stored as a table (a CSV
+-file) in which a row records an operation symbol and the role that
+-issued it; a role is a free-text label, and the DFA reads only the
+-symbol.
++Kaggriculture is a Kaggle simulation competition run in 2026
++\citep{kaggle2026kaggriculture}, in which two players run farms side by
++side for a season of 720 turns. In each turn a player's farmer and every
++hired hand take one operation each, and the player places up to ten
++market orders. Both players trade in one market, whose prices react to
++what is sold. The player with more money at the end wins, and
++submissions are rated on a ladder from wins, losses and ties.
++
++\paragraph{The multi-agent system.}
++Our entry is a single program that controls every unit of one farm. The
++units have one central controller and no policies of their own. The
++program has three parts.
++(1)~A rule-based \emph{core}: the agent that another competitor published
++in a Kaggle notebook under Apache-2.0 \citep{haideptry2026hybrid}, used
++byte for byte. It stacks the work of several community authors, whom the
++file credits, among them yhay81, thomastschinkel, prvsiyan, aurax7,
++tetsutani, destbreso, lucifer19, shiiin9, cha22, Dmitrii Gluzdov, Ahmed
++Berat Ozer and Seyit Kaan Gunes.
++In each turn a router picks a recorded action schedule according to the shops that have opened in the game, and
++a chain of wrappers edits the joint action that the schedule gives.
++(2)~Our \emph{market layer}, the last wrapper, which edits market orders
++only: a fixed opening, a veto on the last land purchase, and small sales
++of wool and milk.
++(3)~A \emph{planner}, a MuZero-style network
++\citep{schrittwieser2020muzero} of 72{,}778 parameters, which was to
++decide the veto and the sales.
++
++\paragraph{Trace language.}
++One turn is one step in the sense of Definition~\ref{def:agent}: it
++emits a string that holds the operation of each unit and then the market
++orders. The multi-agent system is therefore one agent over the union of
++its units' operations, and Theorem~\ref{thm:loop} applies unchanged to a
++DFA guard on it. Tagging each symbol with its unit lets a guard state
++properties across units, at the price of a larger alphabet.
++
++\paragraph{How the entry was built.}
++No notebook produced the entry. LLM coding agents that we directed,
++mainly Cursor's, assembled it in one day. In the
++morning one of them decoded the program embedded in the public notebook,
++and we submitted it unchanged: this is our core. The rest of the day went
++into trying to beat it. A first version, in which a network could add
++hires and sales to the public program's actions, lost all eight of its
++local league games, and distilling top players' moves into that program
++lost all eighteen. What we submitted is the public
++program followed by our layer of about 200 lines, which was to consult
++the network. A local league on a build of this design reported 17 wins
++and 1 loss. The league script we have kept imports each submission as a
++Python module, which is not how the competition loads it (R2).
++
++\paragraph{Method.}
++We re-executed the submitted file on the recorded observations of
++\kgGames{} of its public games, including all \kgLosses{} that it lost,
++loading it with the competition's own loader, and compared the joint
++action of every turn with the record. We did the same for the file
++without our market layer (below, the core), and for the file loaded so
++that the planner starts. We also played all three against the core in
++\kgSeedGames{} seeded games each.
+ 
+ \begin{table}[t]
+ \centering
+@@ -664,102 +667,87 @@ symbol.
+ \toprule
+ Quantity & Value \\
+ \midrule
+-DFA states / explicit transitions & \numDfaStates{} / \numDfaTransitions{} \\
+-Operation symbols in the alphabet & \numOpSymbols{} \\
+-Start: steps / symbols / roles & \numStartRows{} / \numStartOps{} / \numStartAgents{} \\
+-Realized: steps / symbols / roles & \numTraceSteps{} / \numTraceOps{} / \numTraceAgents{} \\
+-New symbols / roles vs.\ start & \numNewOps{} / \numNewAgents{} \\
+-Verdict on realized trace & \numTraceAccepted{} (\op{\numTraceFinal}) \\
+-Median per call (IQR), $\mu$s & \numVerifyCallUs{} (\numVerifyCallIqrLo--\numVerifyCallIqrHi) \\
+-Per symbol (median call\,$\div$\,steps), $\mu$s & \numVerifyStepUs \\
++Games re-executed / turns & \kgGames{} / \kgTurns{} \\
++Unit operations / market orders & \kgUnitOps{} / \kgOrders{} \\
++Most units acting in one turn & \kgMaxUnits{} \\
++Turns reproduced, competition loader & \kgMatch{} \\
++Planner calls in competition & \kgLoaderCalls{} \\
++Sales added by the market layer & \kgSales{} \\
++Core differs: turns / unit operations & \kgBaseDiff{} / \kgBaseUnitDiff{} \\
++Planner loaded: calls / turns differing & \kgNetCalls{} / \kgNetDiff{} \\
++Games rejected: competition / loaded & \kgRejected{} / 0 \\
++\midrule
++W--L--D vs.\ core: core & \kgCoreWin--\kgCoreLoss--\kgCoreDraw \\
++\quad entry as loaded in competition & \kgEntryWin--\kgEntryLoss--\kgEntryDraw \\
++\quad entry with the planner loaded & \kgNetWin--\kgNetLoss--\kgNetDraw \\
+ \bottomrule
+ \end{tabular}
+-\caption{Case-study statistics. Every value is generated by one script
+-from the case-study files (Python \numPyVersion{}, \numCpu{},
+-\numTimingReps{} timed calls).}
++\caption{Case-study measurements, generated by script from the replay
++files and the seeded games.}
+ \label{tab:case}
+ \end{table}
+ 
+-\paragraph{Results.}
+-Table~\ref{tab:case} reports the case-study numbers. We discuss them,
+-together with the task outcome, as four items \mbox{(P1--P4)} and say
+-for each
+-whether it is evidence. The case study
+-checks a finished trace: no rejection was fed back to a generator, so
+-it illustrates the verifier and its cost (Theorem~\ref{thm:loop}(4)),
+-not the feedback loop of Algorithm~\ref{alg:loop} or
+-Proposition~\ref{prop:feedback}.
+-
+-\emph{P1, verifier cost (evidence).} Verifying the realized trace takes
+-a median of \numVerifyCallUs\,$\mu$s per call, or \numVerifyStepUs\,$\mu$s
+-per symbol, in pure Python. Timing a bare transition-lookup loop, which
+-unlike the verifier keeps its state on a missing transition, on the
+-realized symbol sequence repeated up to \numLinFactor{} times
+-(\numLinShortSteps{} to \numLinLongSteps{} symbols) gives
+-\numLinShortUs\,$\mu$s and \numLinLongUs\,$\mu$s, a factor of
+-\numLinRatio{} (from the unrounded medians) for a \numLinFactor-fold
+-longer input, consistent with Theorem~\ref{thm:loop}(4). Monitoring the
+-whole \numTraceSteps-step trace thus costs tens of microseconds.
+-
+-\emph{P2, alphabet growth (by construction).} The realized trace uses
+-\numNewOps{} operation symbols absent from the start trace. All of them
+-are members of the verifier's enumerated \numOpSymbols-symbol
+-alphabet, and eight were added to the alphabet in the same revision
+-that added the trace rows using them. The DFA states and transitions
+-that accept those rows were added in the same revision, and no committed
+-version of the realized trace was a word over the verifier's alphabet
+-before the correction described below, so its accepted verdict in
+-Table~\ref{tab:case} also holds by construction. The appearance of the
+-new symbols shows only that the realized trace covers more of the
+-specification than the skeleton does. It does not show that any
+-generator invented operations.
+-
+-\emph{P3, new agent roles (by construction).} The realized trace has
+-\numNewAgents{} agent roles absent from the start trace (for example a
+-cost grader and a packager). The DFA requires \op{PACKAGED} before
+-\op{SUBMITTED}, so any accepted trace contains a packaging step,
+-whatever role is recorded for it. It does not require a cost step,
+-because it allows blending directly from \op{OPTIMIZED} and from the
+-verification stage for generated examples. Since the trace was
+-written rather than recorded, the presence of either role is not
+-evidence that roles emerged.
+-
+-\emph{P4, task outcome (not attributed).} Earlier versions of this
+-pipeline were submitted and scored on the public leaderboard; we
+-withhold the score during anonymous review. It came mostly from blending
+-publicly released ONNX bundles (the graphs for 398 of the 400 tasks). In
+-the notebook behind it, the DFA could only print messages, or stop the
+-run on a fixed symbol list before any graph was built, so it did not
+-select or change the submitted graphs, and we have no controlled
+-comparison against the same pipeline without the guard. We therefore do
+-not attribute the score to the verifier.
+-
+-\paragraph{What the guard checks.}
+-The DFA rejects some out-of-order pipelines, such as verifying before
+-building, blending directly after the test check, or submitting before
+-packaging. It does not reject every ordering one would want to forbid:
+-it accepts a pipeline that blends, packages and submits an optimized
+-graph with no verification or cost step. Because it reads only symbols,
+-not task identifiers, it checks the order of the interleaved sequence
+-rather than of each task: a task that was never built can be verified
+-after another task's cost step. In the notebook behind the score in P4,
+-the embedded DFA was stepped, as the notebook ran, on symbols hard-coded
+-at fixed
+-points in the code, each emitted once per phase rather than per task and
+-regardless of the phase's result; a violation was only printed and did
+-not stop the run. For example, \op{VERIFY\_TRAIN}, \op{VERIFY\_TEST} and
+-\op{VERIFY\_ARC\_GEN} are emitted after a structural check of three
+-graphs that runs no examples and whose result is not used. The only DFA
+-check that could stop the run was a pre-flight check of a symbol list
+-fixed in the code, made before any graph was built. While this paper's
+-files were being prepared, the realized trace's packaging step was found
+-to have been edited to a symbol outside the alphabet; the symbol was
+-corrected, and the corrected trace is the one in Table~\ref{tab:case}.
+-The start trace
+-still contains a checkpoint symbol (\op{SAVE\_MODEL}) that is not in
+-the alphabet, so the skeleton is not itself a word over $\V$'s
+-alphabet, and the DFA rejects it even with that symbol removed. We
+-report this rather than edit it away.
++\emph{R1, what the behavior and the rating came from (evidence).}
++The entry's ladder rating, reached in 38 games, would rank in the top
++6\% of the 10{,}148 teams on the final public leaderboard,
++and in the top 15\% of the one taken twelve hours before it was
++submitted. These
++compare one rating with other teams' ratings; our team's final standing,
++from later submissions, was in the top quarter. The rating came from the
++public program. Our market layer chose no unit
++operation: on the recorded observations the core alone gives the same
++unit operations in every turn and differs only in market orders. On the
++ladder, two byte-identical uploads of the core alone were rated about
++1{,}980 and 2{,}030, and four uploads of the core with our layer, with
++three different weight files or none, between 2{,}020 and 2{,}060.
++Identical uploads differ by more than the two groups do, so the ratings
++do not show an effect of our layer. Head to head it has one: against the core,
++the entry as loaded in competition wins \kgEntryWin{} of \kgSeedGames{}
++seeded games and loses \kgEntryLoss{}, where the core against itself
++wins \kgCoreWin{}, loses \kgCoreLoss{} and draws \kgCoreDraw{}. The
++margin is small (median \kgEntryMarginAbs{} on about \kgCoreCash{}),
++and it comes from the opponent's side: the entry ends with a median of
++\kgCashLess{} less than the core does in the same game, but its opponent
++ends with \kgOppLess{} less.
++
++\emph{R2, the planner never ran (evidence).}
++The competition's loader executes the file in an empty namespace, where
++\texttt{\_\_file\_\_} is undefined. Our layer used that name to find the
++network's weights, inside a \texttt{try} block that catches every
++exception. That afternoon the same undefined name had crashed an earlier
++package of ours at load; inside the block it failed silently. The lookup
++failed, the planner was set to nothing, and a
++fallback rule sold whenever there was a surplus. The re-execution
++reproduces \kgMatch{} of \kgTurns{} joint actions without a single
++planner call. Loaded with \texttt{\_\_file\_\_} defined, the same file
++calls the planner \kgNetCalls{} times and acts differently on
++\kgNetDiff{} turns: a test harness that imports the file as a module
++would have tested an agent that never played. Against the core the missing
++component would not have helped. With the planner loaded, the entry wins \kgNetWin{} of
++the same \kgSeedGames{} games; there are \kgEntryOnly{} games that the
++competition version wins and the loaded one does not, and \kgNetOnly{}
++the other way round.
++
++\paragraph{A monitor that exposes it.}
++Let the trace also record \op{CONSULT}, emitted by the planner itself
++when it is called, \op{ADD\_SALE}, emitted when the market layer adds a
++sale, and \op{END\_TURN}. The property ``a sale is added only after a
++consultation in the same turn'' is regular. A DFA needs three states,
++\emph{open}, \emph{consulted} and a dead state: \op{CONSULT} leads to
++\emph{consulted}, \op{ADD\_SALE} in \emph{open} leads to the dead state,
++\op{END\_TURN} returns to \emph{open}, and every other symbol loops. It
++is a safety property, so by Theorem~\ref{thm:loop}(1) a guarded loop
++would not have committed the first unbacked sale. Run as a monitor after
++the games, it rejects the competition trace of all \kgGames{} games
++(\kgUnbacked{} unbacked sales) and accepts the traces produced with the
++planner loaded, as the code of that path leads one to expect. Because
++the fallback rule ignores rejections, a guarded loop could not have
++repaired such a run; it would have aborted it, turning a silent failure
++into a visible one. We wrote the property knowing the failure, so it
++shows what a guard of this class can express, not that we would have
++thought of it in advance. The monitor detects a departure from the
++design, not a loss of performance: here the missing component would have
++hurt.
+ 
+ %--------------------------------------------------------------------------
+ \section{Discussion and Limitations}\label{sec:discussion}
+@@ -769,30 +757,24 @@ The guarded-loop guarantees of Theorem~\ref{thm:loop} are independent
+ of the generator, which is the property one wants when the generator is
+ an LLM whose class is, at best, an idealized upper bound. They are also
+ modest: a regular guard can enforce \emph{ordering} of operations, not
+-their \emph{content}. A trace containing \op{VERIFY\_TRAIN} shows that a
+-verification symbol was emitted, not that the graph passed: in the case
+-study's competition notebook the three verification symbols are emitted
+-after a structural check of three graphs that runs no examples
++their \emph{content}. A trace containing \op{CONSULT} shows that the
++planner was called, not that its answer was used or was good
+ (Section~\ref{sec:case}). Closing that
+ gap requires binding each symbol to an observable effect, such as a test
+-result or a file hash, emitted by the tool rather than by the generator,
+-so that the generator cannot forge it. In data terms this is a
+-provenance requirement on the trace schema.
++result or a file hash, emitted by the tool or component itself rather
++than by its caller, so that the caller cannot forge it. In data terms
++this is a provenance requirement on the trace schema.
+ 
+ \paragraph{Threats to validity.}
+-The case study is a single pipeline, developed over many runs and
+-submissions and described by one realized trace that was written as a
+-description rather than recorded by an instrumented harness. The
+-alphabet and DFA were developed together with the pipeline, under the
+-same authors' direction and partly by an LLM coding agent (see the
+-statement on generative AI at the end of the paper), and both were
+-extended after the runs behind the score in P4, so the verifier is not
+-an independent specification of the pipeline. Timing was
+-measured on a different machine from the one that
+-ran the competition pipeline; the numbers are regenerated by a
+-script and should be read as orders of magnitude. The
+-competition score is a public-leaderboard value and is dominated by
+-public bundles.
++The case study is one entry of one team in one competition. We
++re-executed \kgGames{} of its public games, including all that it lost,
++not every game it played. The monitor was written after the failure was
++found. Ladder ratings rest on few games against different opponents, and
++we use them only to compare identical and near-identical uploads. The
++seeded games have a single opponent, the core. The account of how the
++entry was built rests on coding-agent transcripts and file dates, which
++do not cover the last two hours before the upload. Most of the behavior
++we observe comes from code that others wrote, and we claim none of it.
+ 
+ \paragraph{The experiment this framework needs.}
+ The claim that a regular guard \emph{improves} an LLM agent is
+@@ -817,9 +799,9 @@ safety, sound outputs, a bound on generator queries and constant-space
+ monitoring, for a generator of any class. The answer is not decidability
+ of the post-filtered language $L(\G)\cap L(\V)$, and once the guard
+ feeds back, the loop's output need not even be contained in that
+-language. A pipeline DFA written
+-for an ONNX-synthesis competition illustrates that such a guard is
+-cheap to run and rejects some, but not all, ordering errors.
++language. A multi-agent case study illustrates that a three-state guard
++over an instrumented trace can expose a component that was missing in
++deployment.
+ Whether it makes agents
+ \emph{better} is an empirical question that the controlled experiment of
+ Section~\ref{sec:discussion} would answer.
+@@ -828,15 +810,14 @@ Section~\ref{sec:discussion} would answer.
+ \section*{Use of Generative AI}
+ 
+ At the authors' direction, an AI coding assistant (Claude Code, by
+-Anthropic) drafted the text of this paper and the script that generates
+-the values in Table~\ref{tab:case} and the timings in the text, and
+-corrected the packaging symbol of the realized trace
+-(Section~\ref{sec:case}). The same assistant was later used to check
+-the paper against that code and against the cited sources, and to
+-revise the text. An LLM coding agent (OpenCode) was also used, at the
+-authors' direction, to edit and run the competition notebook, to submit
+-its output, and to edit the alphabet and DFA code. The authors are
+-responsible for the entire content of the paper.
++Anthropic) drafted the text of this paper, wrote and ran the scripts of
++the case study, including its monitor and its seeded games, searched the
++development records for how the entry was built, and checked the paper
++against those records and the cited sources. The competition entry
++itself was assembled by LLM coding agents that the authors directed,
++among them Cursor's, around a public agent written by others
++(Section~\ref{sec:case}). The authors are responsible for the entire
++content of the paper.
+ 
+ \bibliography{refs}
+ 
+diff --git a/paper/aaai/refs.bib b/paper/aaai/refs.bib
+index 38c136c..4432f39 100644
+--- a/paper/aaai/refs.bib
++++ b/paper/aaai/refs.bib
+@@ -381,3 +381,34 @@
+   pages   = {206--230},
+   year    = {1987}
+ }
++
++@misc{kaggle2026kaggriculture,
++  title        = {Kaggriculture},
++  author       = {{Kaggle}},
++  year         = {2026},
++  howpublished = {Simulation competition, \url{https://www.kaggle.com/competitions/kaggriculture}}
++}
++
++@article{schrittwieser2020muzero,
++  title   = {Mastering {A}tari, {G}o, chess and shogi by planning with a learned model},
++  author  = {Schrittwieser, Julian and Antonoglou, Ioannis and Hubert, Thomas and Simonyan, Karen and Sifre, Laurent and Schmitt, Simon and Guez, Arthur and Lockhart, Edward and Hassabis, Demis and Graepel, Thore and Lillicrap, Timothy and Silver, David},
++  journal = {Nature},
++  volume  = {588},
++  number  = {7839},
++  pages   = {604--609},
++  year    = {2020}
++}
++
++@inproceedings{elsayedaly2021shielding,
++  title     = {Safe Multi-Agent Reinforcement Learning via Shielding},
++  author    = {Elsayed-Aly, Ingy and Bharadwaj, Suda and Amato, Christopher and Ehlers, R{\"u}diger and Topcu, Ufuk and Feng, Lu},
++  booktitle = {Proceedings of the 20th International Conference on Autonomous Agents and Multiagent Systems},
++  year      = {2021}
++}
++
++@misc{haideptry2026hybrid,
++  title        = {The 2965 Master Hybrid Engine},
++  author       = {{haideptry}},
++  year         = {2026},
++  howpublished = {Kaggle notebook, version retrieved 25 September 2026, \url{https://www.kaggle.com/code/haideptry/the-2965-master-hybrid-engine}}
++}

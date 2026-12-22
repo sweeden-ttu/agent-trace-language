@@ -1,0 +1,695 @@
+[
+ {
+  "ref": 56684406,
+  "file": "candidate_trickle_submission.zip",
+  "date": "2026-09-29 18:17:42.140000",
+  "status": "COMPLETE",
+  "public": "1496.1",
+  "private": "4161.3",
+  "description": ""
+ },
+ {
+  "ref": 56653523,
+  "file": "head_hybrid_submission.zip",
+  "date": "2026-09-28 22:20:28.893000",
+  "status": "COMPLETE",
+  "public": "1517.8",
+  "private": "4166.2",
+  "description": "Double Dual Deep Q-Learning triple nueral network with Prioritized Experience Replay (PER) bootstrap of $100,000 games all higher than 100 on the leaderboard with fictitious replay and counterfactual regret minimization train on proximal policy A* heuristic."
+ },
+ {
+  "ref": 56602919,
+  "file": "champion_cand018.zip",
+  "date": "2026-09-27 08:01:33.477000",
+  "status": "COMPLETE",
+  "public": "1629.1",
+  "private": "1629.1",
+  "description": ""
+ },
+ {
+  "ref": 56602901,
+  "file": "champion_cand010.zip",
+  "date": "2026-09-27 08:00:41.163000",
+  "status": "COMPLETE",
+  "public": "1735.9",
+  "private": "1735.9",
+  "description": ""
+ },
+ {
+  "ref": 56570430,
+  "file": "main.py",
+  "date": "2026-09-26 05:39:38.143000",
+  "status": "COMPLETE",
+  "public": "2040.9",
+  "private": "2040.9",
+  "description": ""
+ },
+ {
+  "ref": 56568689,
+  "file": "submission_muzero.zip",
+  "date": "2026-09-26 04:07:01.347000",
+  "status": "COMPLETE",
+  "public": "2024.7",
+  "private": "2024.7",
+  "description": ""
+ },
+ {
+  "ref": 56568083,
+  "file": "submission.zip",
+  "date": "2026-09-26 03:31:55",
+  "status": "COMPLETE",
+  "public": "2055.8",
+  "private": "2055.8",
+  "description": ""
+ },
+ {
+  "ref": 56563355,
+  "file": "submission_hybrid_direct (1).zip",
+  "date": "2026-09-26 00:01:07.737000",
+  "status": "COMPLETE",
+  "public": "1976.9",
+  "private": "1976.9",
+  "description": ""
+ },
+ {
+  "ref": 56563247,
+  "file": "submission.zip",
+  "date": "2026-09-26 00:00:25.570000",
+  "status": "COMPLETE",
+  "public": "2021.1",
+  "private": "2021.1",
+  "description": ""
+ },
+ {
+  "ref": 56558038,
+  "file": "submission_ep113379227.tar.gz",
+  "date": "2026-09-25 18:47:45.883000",
+  "status": "COMPLETE",
+  "public": "771.1",
+  "private": "771.1",
+  "description": ""
+ },
+ {
+  "ref": 56557894,
+  "file": "submission_ep113379227.zip",
+  "date": "2026-09-25 18:38:34.173000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56555905,
+  "file": "submission_hybrid_direct.zip",
+  "date": "2026-09-25 16:58:02.280000",
+  "status": "COMPLETE",
+  "public": "2033.7",
+  "private": "2033.7",
+  "description": ""
+ },
+ {
+  "ref": 56555678,
+  "file": "submission_meta8c4s.zip",
+  "date": "2026-09-25 16:43:36.830000",
+  "status": "COMPLETE",
+  "public": "361.5",
+  "private": "361.5",
+  "description": ""
+ },
+ {
+  "ref": 56555435,
+  "file": "submission_tri_rl.zip",
+  "date": "2026-09-25 16:30:56.260000",
+  "status": "COMPLETE",
+  "public": "233.8",
+  "private": "233.8",
+  "description": ""
+ },
+ {
+  "ref": 56554429,
+  "file": "submission_muzero.zip",
+  "date": "2026-09-25 15:39:53.527000",
+  "status": "COMPLETE",
+  "public": "484.9",
+  "private": "484.9",
+  "description": ""
+ },
+ {
+  "ref": 56448153,
+  "file": "submission.zip",
+  "date": "2026-09-22 01:33:00.737000",
+  "status": "COMPLETE",
+  "public": "490.3",
+  "private": "490.3",
+  "description": "Fine-tuned Rainbow C51 networks (offline trained on baseline replays)"
+ },
+ {
+  "ref": 56444680,
+  "file": "submission.tar.gz",
+  "date": "2026-09-21 22:34:09.277000",
+  "status": "COMPLETE",
+  "public": "493.6",
+  "private": "493.6",
+  "description": ""
+ },
+ {
+  "ref": 56416657,
+  "file": "baseline.zip",
+  "date": "2026-09-21 04:53:01.413000",
+  "status": "COMPLETE",
+  "public": "491.7",
+  "private": "491.7",
+  "description": ""
+ },
+ {
+  "ref": 56410517,
+  "file": "submission.zip",
+  "date": "2026-09-21 01:36:02.450000",
+  "status": "COMPLETE",
+  "public": "230.4",
+  "private": "230.4",
+  "description": ""
+ },
+ {
+  "ref": 56405622,
+  "file": "submission.tar.gz",
+  "date": "2026-09-20 20:32:50.567000",
+  "status": "COMPLETE",
+  "public": "462.3",
+  "private": "462.3",
+  "description": ""
+ },
+ {
+  "ref": 56379965,
+  "file": "submission.zip",
+  "date": "2026-09-20 04:13:46.623000",
+  "status": "COMPLETE",
+  "public": "503.4",
+  "private": "503.4",
+  "description": "Fibonacci labor optimization"
+ },
+ {
+  "ref": 56377133,
+  "file": "submission.zip",
+  "date": "2026-09-20 02:21:55.847000",
+  "status": "COMPLETE",
+  "public": "500.8",
+  "private": "500.8",
+  "description": ""
+ },
+ {
+  "ref": 56375657,
+  "file": "submission.zip",
+  "date": "2026-09-20 01:16:50.143000",
+  "status": "COMPLETE",
+  "public": "405.2",
+  "private": "405.2",
+  "description": ""
+ },
+ {
+  "ref": 56374292,
+  "file": "submission.zip",
+  "date": "2026-09-20 00:09:43.297000",
+  "status": "COMPLETE",
+  "public": "386.4",
+  "private": "386.4",
+  "description": "Counterfactual regret maximization"
+ },
+ {
+  "ref": 56374281,
+  "file": "submission.zip",
+  "date": "2026-09-20 00:09:19.610000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "Counter Factual Regret Minimization"
+ },
+ {
+  "ref": 56372383,
+  "file": "submission.zip",
+  "date": "2026-09-19 22:12:01.713000",
+  "status": "COMPLETE",
+  "public": "145.7",
+  "private": "145.7",
+  "description": "counterfactual regret minimization and adversarial market modeling & price curve forecasting"
+ },
+ {
+  "ref": 56370695,
+  "file": "submission.zip",
+  "date": "2026-09-19 20:11:01.330000",
+  "status": "COMPLETE",
+  "public": "459.0",
+  "private": "459.0",
+  "description": "DQN Modified Macro"
+ },
+ {
+  "ref": 56369841,
+  "file": "submission.zip",
+  "date": "2026-09-19 19:17:06.040000",
+  "status": "COMPLETE",
+  "public": "299.8",
+  "private": "299.8",
+  "description": "DQN Architecture Final"
+ },
+ {
+  "ref": 56352978,
+  "file": "kaggriculture_rl_east_ppo_agent.zip",
+  "date": "2026-09-19 08:03:56.683000",
+  "status": "COMPLETE",
+  "public": "175.0",
+  "private": "175.0",
+  "description": ""
+ },
+ {
+  "ref": 56352974,
+  "file": "kaggriculture_rl_east_rl_south.zip",
+  "date": "2026-09-19 08:03:36.683000",
+  "status": "COMPLETE",
+  "public": "60.6",
+  "private": "60.6",
+  "description": ""
+ },
+ {
+  "ref": 56325055,
+  "file": "kaggriculture_dqn_submission.zip",
+  "date": "2026-09-18 08:06:39.723000",
+  "status": "COMPLETE",
+  "public": "132.7",
+  "private": "132.7",
+  "description": ""
+ },
+ {
+  "ref": 56321234,
+  "file": "kaggriculture_dqn.zip",
+  "date": "2026-09-18 05:08:40.857000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56316926,
+  "file": "submission.py",
+  "date": "2026-09-18 00:53:26.057000",
+  "status": "COMPLETE",
+  "public": "355.4",
+  "private": "355.4",
+  "description": "Submission with ValidationVerificationAgent land buy solvency guarantee"
+ },
+ {
+  "ref": 56316885,
+  "file": "submission.py",
+  "date": "2026-09-18 00:51:08.137000",
+  "status": "COMPLETE",
+  "public": "308.2",
+  "private": "308.2",
+  "description": "Submission with land buy on move 75, 289, and 1024 (tie breaker)"
+ },
+ {
+  "ref": 56316673,
+  "file": "main.py",
+  "date": "2026-09-18 00:39:17.883000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "Scheduled Multi-Phase Agent (submission.py Days 0-7, Policy Ensemble Days 8-24, LastMoveMax Days 25-29)"
+ },
+ {
+  "ref": 56316655,
+  "file": "submission.py",
+  "date": "2026-09-18 00:38:12.323000",
+  "status": "COMPLETE",
+  "public": "290.0",
+  "private": "290.0",
+  "description": ""
+ },
+ {
+  "ref": 56316156,
+  "file": "main.py",
+  "date": "2026-09-18 00:11:16.297000",
+  "status": "COMPLETE",
+  "public": "113.3",
+  "private": "113.3",
+  "description": "Strategic Meta-Ensemble (OpponentMax, OpponentMin, LoRA AdamW AssetMax, LiquidationMin, LastMoveMax)"
+ },
+ {
+  "ref": 56316098,
+  "file": "main.py",
+  "date": "2026-09-18 00:08:17",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "OpponentMaximizer OpponentMinimizer LoRA AdamW AssetMaximizer LiquidationMinimizer LastMoveMaximizer Composite Agent"
+ },
+ {
+  "ref": 56315961,
+  "file": "main.py",
+  "date": "2026-09-18 00:05:09.833000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "MoneyMaximizer + MoveMinimizer + LaborMaximizer Composite Agent with canonical schema"
+ },
+ {
+  "ref": 56315676,
+  "file": "main.py",
+  "date": "2026-09-18 00:00:55.583000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "Composite Agent combining MoneyMaximizer, MoveMaximizer, and LaborMaximizer with live obs.json tracking"
+ },
+ {
+  "ref": 56315537,
+  "file": "main.py",
+  "date": "2026-09-17 23:53:47.260000",
+  "status": "COMPLETE",
+  "public": "154.4",
+  "private": "154.4",
+  "description": "Hardcoded moves & money maximizer with EOD inventory sell-off and multi-agent hands"
+ },
+ {
+  "ref": 56315465,
+  "file": "Archive.zip",
+  "date": "2026-09-17 23:47:16.843000",
+  "status": "COMPLETE",
+  "public": "179.4",
+  "private": "179.4",
+  "description": ""
+ },
+ {
+  "ref": 56315390,
+  "file": "main.py",
+  "date": "2026-09-17 23:41:21.443000",
+  "status": "COMPLETE",
+  "public": "286.3",
+  "private": "286.3",
+  "description": "Dual Q-PPO active reinforcement agent (intelligent_farms replays)"
+ },
+ {
+  "ref": 56315087,
+  "file": "submission.py",
+  "date": "2026-09-17 23:13:31.657000",
+  "status": "COMPLETE",
+  "public": "171.7",
+  "private": "171.7",
+  "description": "Notebook Kaggriculture Caption Benchmark | Version 14"
+ },
+ {
+  "ref": 56264191,
+  "file": "gzip.tar.zip",
+  "date": "2026-09-15 23:41:42.007000",
+  "status": "COMPLETE",
+  "public": "170.2",
+  "private": "170.2",
+  "description": ""
+ },
+ {
+  "ref": 56264157,
+  "file": "Agent.py",
+  "date": "2026-09-15 23:37:37.537000",
+  "status": "COMPLETE",
+  "public": "150.5",
+  "private": "150.5",
+  "description": ""
+ },
+ {
+  "ref": 56263949,
+  "file": "render_farms.py",
+  "date": "2026-09-15 23:15:05.487000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56226051,
+  "file": "submission.tar.gz",
+  "date": "2026-09-14 08:15:35.183000",
+  "status": "COMPLETE",
+  "public": "79.4",
+  "private": "79.4",
+  "description": "Hybrid hand hiring (baseline 4 + workload)"
+ },
+ {
+  "ref": 56225586,
+  "file": "submission.tar.gz",
+  "date": "2026-09-14 07:52:09.927000",
+  "status": "COMPLETE",
+  "public": "161.3",
+  "private": "161.3",
+  "description": ""
+ },
+ {
+  "ref": 56201023,
+  "file": "qkd_single_mha_720_submission.tar.gz",
+  "date": "2026-09-13 06:33:00.887000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56201020,
+  "file": "qkd_single_mha_720_submission.zip",
+  "date": "2026-09-13 06:32:50.807000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56192816,
+  "file": "submission_questioning_clone.tar.gz",
+  "date": "2026-09-12 20:57:20.997000",
+  "status": "COMPLETE",
+  "public": "35.0",
+  "private": "35.0",
+  "description": "Questioning: reflected kmap + GBDT; land\u226440x40; labor\u22644d x 4 subagents"
+ },
+ {
+  "ref": 56192666,
+  "file": "submission_questioning_clone.tar.gz",
+  "date": "2026-09-12 20:43:38.377000",
+  "status": "COMPLETE",
+  "public": "69.2",
+  "private": "69.2",
+  "description": "Questioning clone: GBDT + H/V-reflected kmap (M[::-1,::-1]); head-to-head vs unreflected Reasoning"
+ },
+ {
+  "ref": 56192297,
+  "file": "submission_questioning_clone.tar.gz",
+  "date": "2026-09-12 20:09:58.097000",
+  "status": "COMPLETE",
+  "public": "269.3",
+  "private": "269.3",
+  "description": ""
+ },
+ {
+  "ref": 56192288,
+  "file": "submission_reasoning_clone.tar.gz",
+  "date": "2026-09-12 20:08:56.753000",
+  "status": "COMPLETE",
+  "public": "314.1",
+  "private": "314.1",
+  "description": ""
+ },
+ {
+  "ref": 56180211,
+  "file": "submission_probe_exploration.tar.gz",
+  "date": "2026-09-12 06:28:11.687000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "Exploration probe: env/library introspection + game-rule parity fingerprints (kaggriculture.py check)"
+ },
+ {
+  "ref": 56178243,
+  "file": "submission_rvq_agents.tar.gz",
+  "date": "2026-09-12 04:09:38.863000",
+  "status": "COMPLETE",
+  "public": "281.6",
+  "private": "281.6",
+  "description": "Day12: rvq_agents mem=10 (known COMPLETE layout; priority-queue policy)"
+ },
+ {
+  "ref": 56174038,
+  "file": "submission_rvq_agents.tar.gz",
+  "date": "2026-09-11 23:35:36.310000",
+  "status": "COMPLETE",
+  "public": "240.6",
+  "private": "240.6",
+  "description": "Fix ImportError: rename agents->rvq_agents (avoid lux_ai_s3 agents collision); mem=10"
+ },
+ {
+  "ref": 56174026,
+  "file": "submission_reasoning_pooled.tar.gz",
+  "date": "2026-09-11 23:34:02.193000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56173941,
+  "file": "submission_reasoning_pooled.tar.gz",
+  "date": "2026-09-11 23:24:03.257000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "Reasoning pooled move: dual-agent mem=10 (Exp10 peak); mutual capital 406.30+282.10"
+ },
+ {
+  "ref": 56172749,
+  "file": "submission.zip",
+  "date": "2026-09-11 21:16:41.370000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56143262,
+  "file": "main.py",
+  "date": "2026-09-10 11:29:32.827000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 56143254,
+  "file": "build.zip",
+  "date": "2026-09-10 11:29:08.513000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "Fake"
+ },
+ {
+  "ref": 56143176,
+  "file": "main.py",
+  "date": "2026-09-10 11:23:45.547000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 55957997,
+  "file": "kaggle-submission.tar.gz",
+  "date": "2026-09-02 08:27:43.653000",
+  "status": "COMPLETE",
+  "public": "286.8",
+  "private": "286.8",
+  "description": "gzip'd training checkpoint + demand-aware adapter (single source of truth)"
+ },
+ {
+  "ref": 55956816,
+  "file": "kaggle-submission.tar.gz",
+  "date": "2026-09-02 07:04:51.440000",
+  "status": "COMPLETE",
+  "public": "253.1",
+  "private": "253.1",
+  "description": "new large model + watering/heuristic adapter"
+ },
+ {
+  "ref": 55956424,
+  "file": "kaggle-submission.tar.gz",
+  "date": "2026-09-02 06:40:10.060000",
+  "status": "COMPLETE",
+  "public": "155.9",
+  "private": "155.9",
+  "description": "single-arg agent(obs)"
+ },
+ {
+  "ref": 55956354,
+  "file": "kaggle-submission.tar.gz",
+  "date": "2026-09-02 06:35:55.827000",
+  "status": "COMPLETE",
+  "public": "158.8",
+  "private": "158.8",
+  "description": "fix __file__ NameError + agent() entrypoint"
+ },
+ {
+  "ref": 55956163,
+  "file": "kaggle-submission.tar.gz",
+  "date": "2026-09-02 06:24:59.423000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": "submission"
+ },
+ {
+  "ref": 55841424,
+  "file": "agent.py",
+  "date": "2026-08-28 10:11:02.440000",
+  "status": "ERROR",
+  "public": "",
+  "private": "",
+  "description": ""
+ },
+ {
+  "ref": 55840906,
+  "file": "submission.tar.gz",
+  "date": "2026-08-28 09:43:47.390000",
+  "status": "COMPLETE",
+  "public": "192.5",
+  "private": "192.5",
+  "description": "DQN Network"
+ },
+ {
+  "ref": 55826616,
+  "file": "submission.tar.gz",
+  "date": "2026-08-27 20:44:45.110000",
+  "status": "COMPLETE",
+  "public": "329.9",
+  "private": "329.9",
+  "description": "RL champion round 88 baked into DEFAULT_POLICY_WEIGHTS (mean_reward 12843.25 vs starter)"
+ },
+ {
+  "ref": 55791041,
+  "file": "main.py",
+  "date": "2026-08-26 09:11:06.543000",
+  "status": "COMPLETE",
+  "public": "54.6",
+  "private": "54.6",
+  "description": "Enhanced feature extraction"
+ },
+ {
+  "ref": 55790542,
+  "file": "main.py",
+  "date": "2026-08-26 08:48:06.857000",
+  "status": "COMPLETE",
+  "public": "269.8",
+  "private": "269.8",
+  "description": ""
+ },
+ {
+  "ref": 55790339,
+  "file": "main.py",
+  "date": "2026-08-26 08:40:18.797000",
+  "status": "COMPLETE",
+  "public": "171.0",
+  "private": "171.0",
+  "description": ""
+ },
+ {
+  "ref": 55790280,
+  "file": "submission.tar.gz",
+  "date": "2026-08-26 08:38:34.653000",
+  "status": "COMPLETE",
+  "public": "406.3",
+  "private": "406.3",
+  "description": "Notebook All-schools synthesis | Kaggriculture | Version 2"
+ },
+ {
+  "ref": 55789939,
+  "file": "submission.tar.gz",
+  "date": "2026-08-26 08:27:57.840000",
+  "status": "COMPLETE",
+  "public": "340.5",
+  "private": "340.5",
+  "description": "all-schools synthesis v1: Pacman A* + board memory"
+ }
+]

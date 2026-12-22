@@ -1,0 +1,155 @@
+diff --git a/paper/aaai/main.tex b/paper/aaai/main.tex
+index 8c4608e..cc3ba92 100644
+--- a/paper/aaai/main.tex
++++ b/paper/aaai/main.tex
+@@ -13,10 +13,7 @@
+ % spacing changes; author-year citations through natbib.
+ %==========================================================================
+ \documentclass[letterpaper]{article}
+-\usepackage[submission]{aaai2027}  % official AAAI-27 style file
+-\usepackage{times}
+-\usepackage{helvet}
+-\usepackage{courier}
++\usepackage[submission]{aaai2027}  % official AAAI-27 style file (loads the text fonts itself)
+ \usepackage[hyphens]{url}
+ \usepackage{graphicx}
+ \urlstyle{rm}
+@@ -24,16 +21,14 @@
+ \usepackage{natbib}
+ \usepackage{caption}
+ \frenchspacing
+-\setlength{\pdfpagewidth}{8.5in}
+-\setlength{\pdfpageheight}{11in}
+ \usepackage{amsmath,amssymb}
+ \usepackage{amsthm}
+ \usepackage{booktabs}
+-\usepackage{newfloat}
+-\DeclareFloatingEnvironment[name=Algorithm,placement=tb]{algofloat}
++\usepackage{algorithm}
++\usepackage{algorithmic}
+ 
+ \pdfinfo{
+-/TemplateVersion (2027.1)
++/TemplateVersion (2027.2)
+ }
+ 
+ \setcounter{secnumdepth}{2}
+@@ -122,7 +117,7 @@ policies \citep{schneider2000enforceable,alshiekh2018shielding}.
+ \begin{enumerate}
+ \item A minimal formalization of agents as \emph{trace languages} over a
+ finite alphabet of effectful operations, with a verified composition and
+-a feedback-driven \emph{guarded loop} (Sections~3--4).
++a feedback-driven \emph{guarded loop} (Sections~\ref{sec:traces}--\ref{sec:loop}).
+ \item Guarantees of the guarded loop that hold regardless of the
+ generator's Chomsky class: prefix safety, output soundness, bounded
+ termination and constant per-symbol cost (Theorem~\ref{thm:loop}).
+@@ -136,11 +131,11 @@ projections of a trace language need not stay context-sensitive
+ \item A released case study (pipeline DFA, start and realized traces,
+ and a script that regenerates every number in this paper) on the
+ NeuroGolf ONNX competition, with an explicit account of what it does and
+-does not show (Section~6).
++does not show (Section~\ref{sec:case}).
+ \end{enumerate}
+ 
+ We make no claim that the case study demonstrates emergent agents or
+-improves task performance; Section~7 discusses the controlled
++improves task performance; Section~\ref{sec:discussion} discusses the controlled
+ experiment those claims would require.
+ 
+ %--------------------------------------------------------------------------
+@@ -224,7 +219,7 @@ is the image of a context-sensitive language under an erasing
+ homomorphism \citep{hopcroft2006automata}.
+ 
+ %--------------------------------------------------------------------------
+-\section{Agents as Trace Languages}
++\section{Agents as Trace Languages}\label{sec:traces}
+ 
+ \begin{definition}[Agent]
+ Fix an operation alphabet $\Sigma$ whose symbols name effectful tool
+@@ -302,7 +297,7 @@ The guard decides only the part of membership that the run does not
+ witness, which is $L(\V)$.
+ 
+ %--------------------------------------------------------------------------
+-\section{The Guarded Loop}
++\section{The Guarded Loop}\label{sec:loop}
+ 
+ Real agent loops do not post-filter complete traces. They check each
+ proposed operation and tell the generator when it is rejected. To model
+@@ -312,28 +307,32 @@ where $P$ contains a neutral percept $\bot$ and rejection percepts.
+ Write $\G^\bot$ for the agent that always receives $\bot$ (the
+ generator without feedback), so $L(\G)=L(\G^\bot)$.
+ 
+-\begin{algofloat}[t]
+-\centering
+-\fbox{\begin{minipage}{0.95\columnwidth}
+-\small
+-\textsc{GuardedLoop}$(\G,\V,x,k,T)$\\[2pt]
+-\hspace*{0.5em}$c\gets c_0^\G$;\ $s\gets q_0^\V$;\ $\tau\gets\varepsilon$;\ $p\gets\bot$;\ $r\gets0$\\
+-\hspace*{0.5em}\textbf{while} $|\tau|<T$ \textbf{do}\\
+-\hspace*{1.5em}choose $(c',w)$ with $(c,(x,p),c',w)\in\Delta_\G$\\
+-\hspace*{1.5em}$s'\gets\delta_\V^*(s,w)$\\
+-\hspace*{1.5em}\textbf{if} $s'\in D_\V$ \textbf{then}\\
+-\hspace*{2.5em}$r\gets r+1$;\ $p\gets\textsf{reject}(s,w)$\\
+-\hspace*{2.5em}\textbf{if} $r>k$ \textbf{then return} \textsf{abort}\\
+-\hspace*{1.5em}\textbf{else}\\
+-\hspace*{2.5em}$\tau\gets\tau w$;\ $c\gets c'$;\ $s\gets s'$;\ $p\gets\bot$;\ $r\gets0$\\
+-\hspace*{2.5em}\textbf{if} $c\in F_\G$ \textbf{and} $s\in F_\V$ \textbf{then return} $\tau$\\
+-\hspace*{0.5em}\textbf{return} \textsf{abort}
+-\end{minipage}}
++\begin{algorithm}[tb]
+ \caption{Guarded loop with retry budget $k$ per step and length budget
+ $T$. On rejection the generator's configuration is not advanced; it is
+ re-queried with a rejection percept.}
+ \label{alg:loop}
+-\end{algofloat}
++\textsc{GuardedLoop}$(\G,\V,x,k,T)$
++\begin{algorithmic}[1]
++\STATE $c\gets c_0^\G$;\ $s\gets q_0^\V$;\ $\tau\gets\varepsilon$;\ $p\gets\bot$;\ $r\gets0$
++\WHILE{$|\tau|<T$}
++\STATE choose $(c',w)$ with $(c,(x,p),c',w)\in\Delta_\G$
++\STATE $s'\gets\delta_\V^*(s,w)$
++\IF{$s'\in D_\V$}
++\STATE $r\gets r+1$;\ $p\gets\textsf{reject}(s,w)$
++\IF{$r>k$}
++\STATE \textbf{return} \textsf{abort}
++\ENDIF
++\ELSE
++\STATE $\tau\gets\tau w$;\ $c\gets c'$;\ $s\gets s'$;\ $p\gets\bot$;\ $r\gets0$
++\IF{$c\in F_\G$ \AND $s\in F_\V$}
++\STATE \textbf{return} $\tau$
++\ENDIF
++\ENDIF
++\ENDWHILE
++\STATE \textbf{return} \textsf{abort}
++\end{algorithmic}
++\end{algorithm}
+ 
+ Algorithm~\ref{alg:loop} commits a proposed emission $w$ only if it
+ does not drive the verifier into a dead state, and otherwise re-queries
+@@ -433,7 +432,7 @@ Type-0 & TM, LLM judge & may not halt & semantics \\
+ \end{table}
+ 
+ %--------------------------------------------------------------------------
+-\section{Case Study: A Pipeline DFA for NeuroGolf}
++\section{Case Study: A Pipeline DFA for NeuroGolf}\label{sec:case}
+ 
+ \paragraph{Task.}
+ In the NeuroGolf ONNX ARC-AGI competition (Kaggle, 2026), a submission
+@@ -540,7 +539,7 @@ is not itself a word over $\V$'s alphabet. We report this rather than
+ edit it away.
+ 
+ %--------------------------------------------------------------------------
+-\section{Discussion and Limitations}
++\section{Discussion and Limitations}\label{sec:discussion}
+ 
+ \paragraph{What the theory buys.}
+ The guarded-loop guarantees of Theorem~\ref{thm:loop} are independent
+@@ -598,7 +597,7 @@ it is not even containment in $L(\G)\cap L(\V)$. A released pipeline
+ DFA for an ONNX-synthesis competition shows that such a guard is cheap
+ and catches ordering errors in practice. Whether it makes agents
+ \emph{better} is an empirical question that the controlled experiment of
+-Section~7 would answer.
++Section~\ref{sec:discussion} would answer.
+ 
+ \bibliography{refs}
+ 

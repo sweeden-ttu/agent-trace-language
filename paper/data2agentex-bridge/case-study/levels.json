@@ -1,0 +1,587 @@
+[
+ {
+  "episode": 113579891,
+  "in_fit": false,
+  "shops": [
+   "PET_CAFE",
+   "BRUNCH_SPOT"
+  ],
+  "route": 116,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 646,
+  "market_same": 456,
+  "hand_orders": 6005,
+  "hand_same": 5917,
+  "hand_days": 264,
+  "hand_days_exact": 227,
+  "schedules_distinct": 264,
+  "own": {
+   "hires": 264,
+   "hire_cost": 3986,
+   "most_hired_in_a_day": 11,
+   "score": 96688.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 6
+   }
+  },
+  "opp": {
+   "hires": 286,
+   "hire_cost": 4929,
+   "most_hired_in_a_day": 11,
+   "score": 96274.0,
+   "days_rejected": {
+    "2": 0,
+    "3": 3
+   }
+  }
+ },
+ {
+  "episode": 113543426,
+  "in_fit": false,
+  "shops": [
+   "BRUNCH_SPOT",
+   "PIZZA_SHOP"
+  ],
+  "route": 107,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 571,
+  "market_same": 465,
+  "hand_orders": 6090,
+  "hand_same": 5873,
+  "hand_days": 268,
+  "hand_days_exact": 205,
+  "schedules_distinct": 268,
+  "own": {
+   "hires": 268,
+   "hire_cost": 4452,
+   "most_hired_in_a_day": 12,
+   "score": 130147.0,
+   "days_rejected": {
+    "2": 0,
+    "3": 4
+   }
+  },
+  "opp": {
+   "hires": 323,
+   "hire_cost": 7811,
+   "most_hired_in_a_day": 12,
+   "score": 24607.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 8
+   }
+  }
+ },
+ {
+  "episode": 113548115,
+  "in_fit": false,
+  "shops": [
+   "FARMERS_MARKET",
+   "SMOOTHIE_SHOP"
+  ],
+  "route": 105,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 549,
+  "market_same": 457,
+  "hand_orders": 6069,
+  "hand_same": 5863,
+  "hand_days": 267,
+  "hand_days_exact": 197,
+  "schedules_distinct": 267,
+  "own": {
+   "hires": 267,
+   "hire_cost": 4308,
+   "most_hired_in_a_day": 12,
+   "score": 93151.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 7
+   }
+  },
+  "opp": {
+   "hires": 282,
+   "hire_cost": 8308,
+   "most_hired_in_a_day": 15,
+   "score": 68015.0,
+   "days_rejected": {
+    "2": 0,
+    "3": 8
+   }
+  }
+ },
+ {
+  "episode": 113552687,
+  "in_fit": false,
+  "shops": [
+   "PET_CAFE",
+   "PIZZA_SHOP"
+  ],
+  "route": 107,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 481,
+  "market_same": 452,
+  "hand_orders": 6403,
+  "hand_same": 5927,
+  "hand_days": 283,
+  "hand_days_exact": 227,
+  "schedules_distinct": 283,
+  "own": {
+   "hires": 283,
+   "hire_cost": 7468,
+   "most_hired_in_a_day": 14,
+   "score": 102486.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 10
+   }
+  },
+  "opp": {
+   "hires": 267,
+   "hire_cost": 4308,
+   "most_hired_in_a_day": 12,
+   "score": 78279.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 7
+   }
+  }
+ },
+ {
+  "episode": 113556259,
+  "in_fit": false,
+  "shops": [
+   "PET_CAFE",
+   "ICE_CREAM_SHOP"
+  ],
+  "route": 105,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 568,
+  "market_same": 458,
+  "hand_orders": 6069,
+  "hand_same": 5888,
+  "hand_days": 267,
+  "hand_days_exact": 206,
+  "schedules_distinct": 267,
+  "own": {
+   "hires": 267,
+   "hire_cost": 4308,
+   "most_hired_in_a_day": 12,
+   "score": 110045.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 8
+   }
+  },
+  "opp": {
+   "hires": 266,
+   "hire_cost": 4164,
+   "most_hired_in_a_day": 11,
+   "score": 108143.0,
+   "days_rejected": {
+    "2": 12,
+    "3": 17
+   }
+  }
+ },
+ {
+  "episode": 113559858,
+  "in_fit": false,
+  "shops": [
+   "ICE_CREAM_SHOP",
+   "BAKERY"
+  ],
+  "route": 105,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 535,
+  "market_same": 451,
+  "hand_orders": 6090,
+  "hand_same": 5866,
+  "hand_days": 268,
+  "hand_days_exact": 195,
+  "schedules_distinct": 268,
+  "own": {
+   "hires": 268,
+   "hire_cost": 4397,
+   "most_hired_in_a_day": 12,
+   "score": 96001.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 6
+   }
+  },
+  "opp": {
+   "hires": 268,
+   "hire_cost": 4397,
+   "most_hired_in_a_day": 12,
+   "score": 94484.0,
+   "days_rejected": {
+    "2": 15,
+    "3": 19
+   }
+  }
+ },
+ {
+  "episode": 113564565,
+  "in_fit": false,
+  "shops": [
+   "PIZZA_SHOP",
+   "PIZZA_SHOP"
+  ],
+  "route": 123,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 451,
+  "market_same": 487,
+  "hand_orders": 6424,
+  "hand_same": 5897,
+  "hand_days": 284,
+  "hand_days_exact": 206,
+  "schedules_distinct": 284,
+  "own": {
+   "hires": 284,
+   "hire_cost": 7557,
+   "most_hired_in_a_day": 14,
+   "score": 73781.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 6
+   }
+  },
+  "opp": {
+   "hires": 284,
+   "hire_cost": 7557,
+   "most_hired_in_a_day": 14,
+   "score": 73581.0,
+   "days_rejected": {
+    "2": 16,
+    "3": 19
+   }
+  }
+ },
+ {
+  "episode": 113567604,
+  "in_fit": false,
+  "shops": [
+   "ICE_CREAM_SHOP",
+   "BRUNCH_SPOT"
+  ],
+  "route": 105,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 597,
+  "market_same": 460,
+  "hand_orders": 6069,
+  "hand_same": 5929,
+  "hand_days": 267,
+  "hand_days_exact": 239,
+  "schedules_distinct": 267,
+  "own": {
+   "hires": 267,
+   "hire_cost": 4253,
+   "most_hired_in_a_day": 11,
+   "score": 141167.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 6
+   }
+  },
+  "opp": {
+   "hires": 266,
+   "hire_cost": 4251,
+   "most_hired_in_a_day": 11,
+   "score": 139850.0,
+   "days_rejected": {
+    "2": 15,
+    "3": 19
+   }
+  }
+ },
+ {
+  "episode": 113570565,
+  "in_fit": false,
+  "shops": [
+   "SMOOTHIE_SHOP",
+   "YARN_STORE"
+  ],
+  "route": 9,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 547,
+  "market_same": 557,
+  "hand_orders": 6398,
+  "hand_same": 6147,
+  "hand_days": 282,
+  "hand_days_exact": 227,
+  "schedules_distinct": 282,
+  "own": {
+   "hires": 282,
+   "hire_cost": 5659,
+   "most_hired_in_a_day": 12,
+   "score": 93166.0,
+   "days_rejected": {
+    "2": 0,
+    "3": 2
+   }
+  },
+  "opp": {
+   "hires": 281,
+   "hire_cost": 5657,
+   "most_hired_in_a_day": 12,
+   "score": 91950.0,
+   "days_rejected": {
+    "2": 9,
+    "3": 11
+   }
+  }
+ },
+ {
+  "episode": 113575196,
+  "in_fit": false,
+  "shops": [
+   "PIZZA_SHOP",
+   "PIZZA_SHOP"
+  ],
+  "route": 123,
+  "route_in_main_table": true,
+  "won": true,
+  "turns": 719,
+  "unit_same": 451,
+  "market_same": 478,
+  "hand_orders": 6424,
+  "hand_same": 5898,
+  "hand_days": 284,
+  "hand_days_exact": 208,
+  "schedules_distinct": 284,
+  "own": {
+   "hires": 284,
+   "hire_cost": 7557,
+   "most_hired_in_a_day": 14,
+   "score": 105634.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 6
+   }
+  },
+  "opp": {
+   "hires": 283,
+   "hire_cost": 7555,
+   "most_hired_in_a_day": 14,
+   "score": 105468.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 10
+   }
+  }
+ },
+ {
+  "episode": 113552692,
+  "in_fit": false,
+  "shops": [
+   "SMOOTHIE_SHOP",
+   "FARMERS_MARKET"
+  ],
+  "route": 105,
+  "route_in_main_table": true,
+  "won": false,
+  "turns": 719,
+  "unit_same": 591,
+  "market_same": 467,
+  "hand_orders": 6069,
+  "hand_same": 5900,
+  "hand_days": 267,
+  "hand_days_exact": 214,
+  "schedules_distinct": 267,
+  "own": {
+   "hires": 267,
+   "hire_cost": 4308,
+   "most_hired_in_a_day": 12,
+   "score": 130254.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 5
+   }
+  },
+  "opp": {
+   "hires": 267,
+   "hire_cost": 4308,
+   "most_hired_in_a_day": 12,
+   "score": 130695.0,
+   "days_rejected": {
+    "2": 13,
+    "3": 15
+   }
+  }
+ },
+ {
+  "episode": 113556851,
+  "in_fit": false,
+  "shops": [
+   "PET_CAFE",
+   "BAKERY"
+  ],
+  "route": 103,
+  "route_in_main_table": true,
+  "won": false,
+  "turns": 719,
+  "unit_same": 552,
+  "market_same": 447,
+  "hand_orders": 6108,
+  "hand_same": 5849,
+  "hand_days": 269,
+  "hand_days_exact": 174,
+  "schedules_distinct": 269,
+  "own": {
+   "hires": 269,
+   "hire_cost": 4596,
+   "most_hired_in_a_day": 12,
+   "score": 64009.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 9
+   }
+  },
+  "opp": {
+   "hires": 268,
+   "hire_cost": 4594,
+   "most_hired_in_a_day": 12,
+   "score": 65903.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 11
+   }
+  }
+ },
+ {
+  "episode": 113569299,
+  "in_fit": false,
+  "shops": [
+   "SMOOTHIE_SHOP",
+   "PET_CAFE"
+  ],
+  "route": 105,
+  "route_in_main_table": true,
+  "won": false,
+  "turns": 719,
+  "unit_same": 576,
+  "market_same": 449,
+  "hand_orders": 6026,
+  "hand_same": 5831,
+  "hand_days": 265,
+  "hand_days_exact": 176,
+  "schedules_distinct": 265,
+  "own": {
+   "hires": 265,
+   "hire_cost": 4075,
+   "most_hired_in_a_day": 11,
+   "score": 78505.0,
+   "days_rejected": {
+    "2": 2,
+    "3": 7
+   }
+  },
+  "opp": {
+   "hires": 267,
+   "hire_cost": 4308,
+   "most_hired_in_a_day": 12,
+   "score": 79731.0,
+   "days_rejected": {
+    "2": 14,
+    "3": 19
+   }
+  }
+ },
+ {
+  "episode": 113574039,
+  "in_fit": false,
+  "shops": [
+   "BRUNCH_SPOT",
+   "BRUNCH_SPOT"
+  ],
+  "route": 103,
+  "route_in_main_table": true,
+  "won": false,
+  "turns": 719,
+  "unit_same": 567,
+  "market_same": 452,
+  "hand_orders": 6087,
+  "hand_same": 5904,
+  "hand_days": 268,
+  "hand_days_exact": 207,
+  "schedules_distinct": 268,
+  "own": {
+   "hires": 268,
+   "hire_cost": 4397,
+   "most_hired_in_a_day": 12,
+   "score": 118723.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 9
+   }
+  },
+  "opp": {
+   "hires": 268,
+   "hire_cost": 4397,
+   "most_hired_in_a_day": 12,
+   "score": 118730.0,
+   "days_rejected": {
+    "2": 20,
+    "3": 21
+   }
+  }
+ },
+ {
+  "episode": 113575682,
+  "in_fit": false,
+  "shops": [
+   "PET_CAFE",
+   "BAKERY"
+  ],
+  "route": 103,
+  "route_in_main_table": true,
+  "won": false,
+  "turns": 719,
+  "unit_same": 599,
+  "market_same": 447,
+  "hand_orders": 6026,
+  "hand_same": 5877,
+  "hand_days": 265,
+  "hand_days_exact": 187,
+  "schedules_distinct": 265,
+  "own": {
+   "hires": 265,
+   "hire_cost": 4075,
+   "most_hired_in_a_day": 11,
+   "score": 55263.0,
+   "days_rejected": {
+    "2": 3,
+    "3": 8
+   }
+  },
+  "opp": {
+   "hires": 272,
+   "hire_cost": 4829,
+   "most_hired_in_a_day": 12,
+   "score": 55808.0,
+   "days_rejected": {
+    "2": 20,
+    "3": 21
+   }
+  }
+ }
+]

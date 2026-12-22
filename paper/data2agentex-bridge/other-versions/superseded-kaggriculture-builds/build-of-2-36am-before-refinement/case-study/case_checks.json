@@ -1,0 +1,437 @@
+[
+ {
+  "episode": 113579891,
+  "seat": 0,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 29
+  },
+  "loader_sales": 29,
+  "unit_ops": 6724,
+  "max_units": 12,
+  "orders": 892,
+  "base_differs": 90,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 34,
+  "net_differs": 2,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 96688.0,
+  "opp_reward": 96274.0
+ },
+ {
+  "episode": 113543426,
+  "seat": 0,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 30
+  },
+  "loader_sales": 30,
+  "unit_ops": 6809,
+  "max_units": 13,
+  "orders": 882,
+  "base_differs": 94,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 41,
+  "net_differs": 5,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 130147.0,
+  "opp_reward": 24607.0
+ },
+ {
+  "episode": 113548115,
+  "seat": 0,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 27
+  },
+  "loader_sales": 27,
+  "unit_ops": 6788,
+  "max_units": 13,
+  "orders": 897,
+  "base_differs": 100,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 27,
+  "net_differs": 10,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 93151.0,
+  "opp_reward": 68015.0
+ },
+ {
+  "episode": 113552687,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 30
+  },
+  "loader_sales": 30,
+  "unit_ops": 7122,
+  "max_units": 15,
+  "orders": 914,
+  "base_differs": 97,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 36,
+  "net_differs": 7,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 102486.0,
+  "opp_reward": 78279.0
+ },
+ {
+  "episode": 113556259,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 16
+  },
+  "loader_sales": 16,
+  "unit_ops": 6788,
+  "max_units": 13,
+  "orders": 871,
+  "base_differs": 86,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 23,
+  "net_differs": 3,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 110045.0,
+  "opp_reward": 108143.0
+ },
+ {
+  "episode": 113559858,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 25
+  },
+  "loader_sales": 25,
+  "unit_ops": 6809,
+  "max_units": 13,
+  "orders": 891,
+  "base_differs": 100,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 28,
+  "net_differs": 9,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 96001.0,
+  "opp_reward": 94484.0
+ },
+ {
+  "episode": 113564565,
+  "seat": 0,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 29
+  },
+  "loader_sales": 29,
+  "unit_ops": 7143,
+  "max_units": 15,
+  "orders": 930,
+  "base_differs": 89,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 31,
+  "net_differs": 7,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 73781.0,
+  "opp_reward": 73581.0
+ },
+ {
+  "episode": 113567604,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 344,
+   "unconsulted_sales": 38
+  },
+  "loader_sales": 38,
+  "unit_ops": 6788,
+  "max_units": 12,
+  "orders": 914,
+  "base_differs": 95,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 45,
+  "net_differs": 10,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 141167.0,
+  "opp_reward": 139850.0
+ },
+ {
+  "episode": 113570565,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 718,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 293,
+   "unconsulted_sales": 27
+  },
+  "loader_sales": 27,
+  "unit_ops": 7117,
+  "max_units": 13,
+  "orders": 814,
+  "base_differs": 75,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 33,
+  "net_differs": 6,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 93166.0,
+  "opp_reward": 91950.0
+ },
+ {
+  "episode": 113575196,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 27
+  },
+  "loader_sales": 27,
+  "unit_ops": 7143,
+  "max_units": 15,
+  "orders": 929,
+  "base_differs": 92,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 31,
+  "net_differs": 9,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 105634.0,
+  "opp_reward": 105468.0
+ },
+ {
+  "episode": 113552692,
+  "seat": 0,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 344,
+   "unconsulted_sales": 18
+  },
+  "loader_sales": 18,
+  "unit_ops": 6788,
+  "max_units": 13,
+  "orders": 885,
+  "base_differs": 72,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 24,
+  "net_differs": 1,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 130254.0,
+  "opp_reward": 130695.0
+ },
+ {
+  "episode": 113556851,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 7
+  },
+  "loader_sales": 7,
+  "unit_ops": 6827,
+  "max_units": 13,
+  "orders": 950,
+  "base_differs": 89,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 19,
+  "net_differs": 3,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 64009.0,
+  "opp_reward": 65903.0
+ },
+ {
+  "episode": 113569299,
+  "seat": 0,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 30
+  },
+  "loader_sales": 30,
+  "unit_ops": 6745,
+  "max_units": 12,
+  "orders": 884,
+  "base_differs": 100,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 32,
+  "net_differs": 5,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 78505.0,
+  "opp_reward": 79731.0
+ },
+ {
+  "episode": 113574039,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 8
+  },
+  "loader_sales": 8,
+  "unit_ops": 6806,
+  "max_units": 13,
+  "orders": 953,
+  "base_differs": 91,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 18,
+  "net_differs": 3,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 118723.0,
+  "opp_reward": 118730.0
+ },
+ {
+  "episode": 113575682,
+  "seat": 1,
+  "turns": 719,
+  "loader_match": 719,
+  "loader_planner": false,
+  "loader_consults": 0,
+  "loader_dfa": {
+   "accepted": false,
+   "first_rejected_turn": 151,
+   "unconsulted_sales": 5
+  },
+  "loader_sales": 5,
+  "unit_ops": 6745,
+  "max_units": 12,
+  "orders": 928,
+  "base_differs": 93,
+  "base_unit_op_differs": 0,
+  "net_planner": true,
+  "net_consults": 13,
+  "net_differs": 2,
+  "net_dfa": {
+   "accepted": true,
+   "first_rejected_turn": null,
+   "unconsulted_sales": 0
+  },
+  "reward": 55263.0,
+  "opp_reward": 55808.0
+ }
+]

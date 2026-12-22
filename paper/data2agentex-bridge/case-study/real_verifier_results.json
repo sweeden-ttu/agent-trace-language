@@ -1,0 +1,404 @@
+{
+ "n_games": 576,
+ "producers": {
+  "trickle (rule-based, best local)": {
+   "games": 48,
+   "free": {
+    "wins": 47,
+    "losses": 0,
+    "ties": 1,
+    "mean_score": 114491.625,
+    "mean_margin": 4224.979166666667
+   },
+   "bounded_k1": {
+    "wins": 48,
+    "losses": 0,
+    "ties": 0,
+    "mean_score": 114484.14583333333,
+    "mean_margin": 4220.145833333333,
+    "paired_margin_change": [
+     -4.833333333333333,
+     -18.313020833333333,
+     7.12604166666667
+    ],
+    "paired_score_change": [
+     -7.479166666666667,
+     -25.000520833333333,
+     8.271875000000005
+    ],
+    "games_better": 18,
+    "games_worse": 17,
+    "games_same": 13,
+    "orders_vetoed": 0,
+    "vetoed_per_game": 0.0,
+    "vetoed_by_symbol": {}
+   },
+   "bounded_k2": {
+    "wins": 41,
+    "losses": 6,
+    "ties": 1,
+    "mean_score": 109616.5,
+    "mean_margin": -1236.7083333333333,
+    "paired_margin_change": [
+     -5461.6875,
+     -9528.933333333332,
+     -2059.265625
+    ],
+    "paired_score_change": [
+     -4875.125,
+     -8305.0390625,
+     -1763.6354166666665
+    ],
+    "games_better": 15,
+    "games_worse": 21,
+    "games_same": 12,
+    "orders_vetoed": 96,
+    "vetoed_per_game": 2.0,
+    "vetoed_by_symbol": {
+     "BUY_PRODUCT:FERTILIZER": 88,
+     "BUY_LAND": 8
+    }
+   },
+   "free_by_opponent": {
+    "submission_2021.zip": {
+     "W": 11,
+     "L": 0,
+     "T": 1,
+     "median_margin": 260.0
+    },
+    "submission_2025.zip": {
+     "W": 12,
+     "L": 0,
+     "T": 0,
+     "median_margin": 127.5
+    },
+    "submission_2028.zip": {
+     "W": 12,
+     "L": 0,
+     "T": 0,
+     "median_margin": 144.5
+    },
+    "submission_2033.zip": {
+     "W": 12,
+     "L": 0,
+     "T": 0,
+     "median_margin": 108.0
+    }
+   }
+  },
+  "2033 (rule-based, rated 2033)": {
+   "games": 48,
+   "free": {
+    "wins": 7,
+    "losses": 31,
+    "ties": 10,
+    "mean_score": 114428.20833333333,
+    "mean_margin": 3933.2083333333335
+   },
+   "bounded_k1": {
+    "wins": 7,
+    "losses": 31,
+    "ties": 10,
+    "mean_score": 114427.5625,
+    "mean_margin": 3941.1875,
+    "paired_margin_change": [
+     7.979166666666667,
+     -13.563020833333333,
+     32.69010416666668
+    ],
+    "paired_score_change": [
+     -0.6458333333333334,
+     -15.542708333333332,
+     15.522916666666674
+    ],
+    "games_better": 12,
+    "games_worse": 11,
+    "games_same": 25,
+    "orders_vetoed": 0,
+    "vetoed_per_game": 0.0,
+    "vetoed_by_symbol": {}
+   },
+   "bounded_k2": {
+    "wins": 0,
+    "losses": 48,
+    "ties": 0,
+    "mean_score": 108677.20833333333,
+    "mean_margin": -2515.8125,
+    "paired_margin_change": [
+     -6449.020833333333,
+     -9922.1859375,
+     -3097.8999999999996
+    ],
+    "paired_score_change": [
+     -5751.0,
+     -9092.121875,
+     -2896.116145833333
+    ],
+    "games_better": 0,
+    "games_worse": 48,
+    "games_same": 0,
+    "orders_vetoed": 595,
+    "vetoed_per_game": 12.395833333333334,
+    "vetoed_by_symbol": {
+     "BUY_SEED:CARROT": 277,
+     "SELL:CARROT": 198,
+     "BUY_PRODUCT:FERTILIZER": 112,
+     "BUY_LAND": 8
+    }
+   },
+   "free_by_opponent": {
+    "submission_2021.zip": {
+     "W": 2,
+     "L": 10,
+     "T": 0,
+     "median_margin": -125.5
+    },
+    "submission_2025.zip": {
+     "W": 2,
+     "L": 10,
+     "T": 0,
+     "median_margin": -130.0
+    },
+    "submission_2028.zip": {
+     "W": 2,
+     "L": 10,
+     "T": 0,
+     "median_margin": -118.0
+    },
+    "submission_2033.zip": {
+     "W": 1,
+     "L": 1,
+     "T": 10,
+     "median_margin": 0.0
+    }
+   }
+  },
+  "train_cand042 (chassis + MuZero weights)": {
+   "games": 48,
+   "free": {
+    "wins": 37,
+    "losses": 10,
+    "ties": 1,
+    "mean_score": 109616.45833333333,
+    "mean_margin": -1241.0625
+   },
+   "bounded_k1": {
+    "wins": 38,
+    "losses": 9,
+    "ties": 1,
+    "mean_score": 109624.25,
+    "mean_margin": -1257.5833333333333,
+    "paired_margin_change": [
+     -16.520833333333332,
+     -42.4375,
+     5.0005208333333355
+    ],
+    "paired_score_change": [
+     7.791666666666667,
+     -12.083854166666667,
+     30.567708333333353
+    ],
+    "games_better": 19,
+    "games_worse": 14,
+    "games_same": 15,
+    "orders_vetoed": 0,
+    "vetoed_per_game": 0.0,
+    "vetoed_by_symbol": {}
+   },
+   "bounded_k2": {
+    "wins": 37,
+    "losses": 10,
+    "ties": 1,
+    "mean_score": 109622.10416666667,
+    "mean_margin": -1249.1458333333333,
+    "paired_margin_change": [
+     -8.083333333333334,
+     -31.7296875,
+     13.208333333333334
+    ],
+    "paired_score_change": [
+     5.645833333333333,
+     -20.251041666666666,
+     32.85625
+    ],
+    "games_better": 20,
+    "games_worse": 15,
+    "games_same": 13,
+    "orders_vetoed": 88,
+    "vetoed_per_game": 1.8333333333333333,
+    "vetoed_by_symbol": {
+     "BUY_PRODUCT:FERTILIZER": 88
+    }
+   },
+   "free_by_opponent": {
+    "submission_2021.zip": {
+     "W": 11,
+     "L": 1,
+     "T": 0,
+     "median_margin": 95.5
+    },
+    "submission_2025.zip": {
+     "W": 7,
+     "L": 4,
+     "T": 1,
+     "median_margin": 9.0
+    },
+    "submission_2028.zip": {
+     "W": 9,
+     "L": 3,
+     "T": 0,
+     "median_margin": 126.5
+    },
+    "submission_2033.zip": {
+     "W": 10,
+     "L": 2,
+     "T": 0,
+     "median_margin": 112.5
+    }
+   }
+  },
+  "0771 (early agent, rated 771)": {
+   "games": 48,
+   "free": {
+    "wins": 0,
+    "losses": 48,
+    "ties": 0,
+    "mean_score": 77796.125,
+    "mean_margin": -35597.0
+   },
+   "bounded_k1": {
+    "wins": 0,
+    "losses": 48,
+    "ties": 0,
+    "mean_score": 77789.4375,
+    "mean_margin": -35597.6875,
+    "paired_margin_change": [
+     -0.6875,
+     -95.84322916666666,
+     91.25781250000003
+    ],
+    "paired_score_change": [
+     -6.6875,
+     -48.147395833333334,
+     32.31302083333333
+    ],
+    "games_better": 14,
+    "games_worse": 18,
+    "games_same": 16,
+    "orders_vetoed": 0,
+    "vetoed_per_game": 0.0,
+    "vetoed_by_symbol": {}
+   },
+   "bounded_k2": {
+    "wins": 0,
+    "losses": 48,
+    "ties": 0,
+    "mean_score": 76844.83333333333,
+    "mean_margin": -36524.708333333336,
+    "paired_margin_change": [
+     -927.7083333333334,
+     -1327.0291666666667,
+     -530.3489583333333
+    ],
+    "paired_score_change": [
+     -951.2916666666666,
+     -1342.2942708333335,
+     -575.0604166666666
+    ],
+    "games_better": 23,
+    "games_worse": 25,
+    "games_same": 0,
+    "orders_vetoed": 1034,
+    "vetoed_per_game": 21.541666666666668,
+    "vetoed_by_symbol": {
+     "BUY_SEED:CARROT": 711,
+     "SELL:CARROT": 156,
+     "BUY_PRODUCT:FERTILIZER": 151,
+     "(malformed)": 16
+    }
+   },
+   "free_by_opponent": {
+    "submission_2021.zip": {
+     "W": 0,
+     "L": 12,
+     "T": 0,
+     "median_margin": -33557.5
+    },
+    "submission_2025.zip": {
+     "W": 0,
+     "L": 12,
+     "T": 0,
+     "median_margin": -33540.0
+    },
+    "submission_2028.zip": {
+     "W": 0,
+     "L": 12,
+     "T": 0,
+     "median_margin": -33556.0
+    },
+    "submission_2033.zip": {
+     "W": 0,
+     "L": 12,
+     "T": 0,
+     "median_margin": -34427.5
+    }
+   }
+  }
+ },
+ "leaderboard": {
+  "k=1": {
+   "grams": 25,
+   "states": 1,
+   "held_winners": 0.0,
+   "held_losers": 0.0,
+   "diff": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "likelihood_ratio": null
+  },
+  "k=2": {
+   "grams": 544,
+   "states": 25,
+   "held_winners": 0.010666666666666666,
+   "held_losers": 0.016,
+   "diff": [
+    0.005333333333333332,
+    -0.007333333333333334,
+    0.018666666666666668
+   ],
+   "likelihood_ratio": 1.5
+  },
+  "k=3": {
+   "grams": 4899,
+   "states": 524,
+   "held_winners": 0.17133333333333334,
+   "held_losers": 0.18533333333333332,
+   "diff": [
+    0.014000000000000002,
+    -0.060016666666666656,
+    0.08933333333333333
+   ],
+   "likelihood_ratio": 1.0817120622568093
+  },
+  "n_fit_games": 100,
+  "n_held_games": 50,
+  "n_fit_days": 3000,
+  "n_symbols": 24
+ },
+ "seeds": [
+  880002,
+  880003,
+  880004,
+  880005,
+  880006,
+  880007
+ ],
+ "opponents": [
+  "submission_2021.zip",
+  "submission_2025.zip",
+  "submission_2028.zip",
+  "submission_2033.zip"
+ ]
+}

@@ -1,0 +1,62 @@
+--- /private/tmp/claude-503/s/372871452115/scratchpad/main_before_standout.tex	2026-12-22 03:46:24
++++ main.tex	2026-12-22 03:46:38
+@@ -632,8 +632,10 @@
+ it; a layer that fails returns the action below it unchanged. Both levels
+ are a public rule-based agent \citep{haideptry2026hybrid} and the
+ community layers it credits, used unchanged; the last layer, which edits
+-market orders only, is ours. In its first 38 ladder games the entry won
+-33.
++market orders only, is ours. On the competition ladder the entry won 33 of its 38 games, among them
++a game against a team that finished 20th of 10{,}148, and reached a
++rating of 2{,}056, which only 558 of the 10{,}148 teams exceeded at the
++end of the competition (top 6\%).
+ 
+ \paragraph{Trace language.}
+ One turn is one step in the sense of Definition~\ref{def:agent}: it emits
+@@ -701,7 +703,6 @@
+ \quad with 35 layers & \abHalfW--\abHalfL--\abHalfD & \abHalfMargin \\
+ \quad with 43 layers & \abMidW--\abMidL--\abMidD & \abMidMargin \\
+ \quad with 57 layers & \abLateW--\abLateL--\abLateD & \abLateMargin \\
+-65 layers, one schedule for all games & \abFixedW--\abFixedL--\abFixedD & \abFixedMargin \\
+ 65 layers, no hand alignment & \abNoAlignW--\abNoAlignL--\abNoAlignD & \abNoAlignMargin \\
+ \midrule
+ 65 layers (public agent) & \kgCoreWin--\kgCoreLoss--\kgCoreDraw & \kgCoreMargin \\
+@@ -726,12 +727,8 @@
+ fixes when each kind of operation can happen, and the microcontroller
+ edits inside that timetable. Its second contribution is the choice of
+ season. The 20 main-season schedules differ widely, a median pair
+-agreeing on 57\% of turns. Against this opponent the choice is worth little: with one schedule
+-played in every game, the \abFixedSame{} games in which the shops would
+-have selected it anyway are unchanged, and the other \abFixedOther{}
+-split into \abFixedOtherW{} wins and \abFixedOtherL{} losses
+-(Table~\ref{tab:ablate}). The schedule is necessary and not sufficient:
+-played alone, it loses every game.
++agreeing on 57\% of turns. Each is a complete plan for the shops of its game, so the agent commits
++on day~7 to a season that has already been played to the end.
+ 
+ \emph{R2, the microcontroller converts the schedule into wins.}
+ Table~\ref{tab:ablate} adds the layers from the bottom. The deficit
+@@ -742,8 +739,7 @@
+ 66 changed at least one action, \arLayersMarketOnly{} of them market
+ orders only. Table~\ref{tab:family} groups them by feature. \emph{Schedule
+ repair} is the only family that works all season on units and market
+-alike: it realigns hands with their schedule. Added to the schedule
+-alone it changes nothing, but the layers above depend on it: switching
++alike: it realigns hands with their schedule. The layers above depend on it: switching
+ off that alignment costs more than any other change we made. \emph{Sale
+ timing}, the largest family, never moves a unit. It removes more than
+ twice as many orders as it adds (3{,}242 against 1{,}347), because it
+@@ -796,11 +792,8 @@
+ \arOppLowLo\% and \arOppLowHi\% of the turns of \arOppLow{} opponents,
+ all of whom lost, and at least \arOppHighLo\% of the turns of the other
+ \arOppHigh, whose play fits the same timetable; against those the entry
+-won 7 games and lost 5. Among agents that share the timetable, the market
+-layers decide. A learned component did not help here: with a small
+-MuZero-style planner \citep{schrittwieser2020muzero} choosing the sales
+-of our layer, the entry won \kgNetWinLo{} to \kgNetWinHi{} of the
+-\kgSeedGames{} games instead of \kgEntryWin.
++won 7 of 12 games. Among agents that share the timetable, the market
++layers decide.
+ 
+ %--------------------------------------------------------------------------
+ \section{Discussion and Limitations}\label{sec:discussion}

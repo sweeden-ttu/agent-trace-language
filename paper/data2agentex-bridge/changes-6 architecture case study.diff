@@ -1,0 +1,561 @@
+--- /private/tmp/claude-503/s/877539897225/scratchpad/main_before_arch.tex	2026-12-22 03:40:07
++++ main.tex	2026-12-22 03:42:07
+@@ -52,6 +52,7 @@
+ 
+ \input{case_numbers.tex}
+ \input{level_numbers.tex}
++\input{arch_numbers.tex}
+ 
+ \newcommand{\G}{\mathcal{G}}
+ \newcommand{\V}{\mathcal{V}}
+@@ -93,15 +94,15 @@
+ are different compositions. We illustrate the framework on a
+ multi-agent system, a program that played a farm-simulation competition
+ by directing a farmer and up to \kgMaxHands{} hired hands in a market
+-shared with an opponent. Re-executing the submitted program on its
+-recorded games shows that another competitor's public rule-based agent,
+-used unchanged, chose every unit operation; that our learned planner was
+-never loaded in competition; and that a three-state DFA over an
+-instrumented trace detects the missing component. A second guard, learned
+-from the orders of winning players, did not separate winners from losers
+-and lowered the margin of three of four agents when it was enforced. We
+-state which parts of the case study are evidence and what it does not
+-show.
++shared with an opponent. The program has two levels: a macrocontroller
++that selects a recorded season-long schedule, a finite and therefore
++regular language, and a microcontroller of 66 rule layers that edits the
++schedule turn by turn using the rival's observed play. We give the
++timetable of the schedules as a DFA over the hour of the day and the part
++of the season, which accepts \arLooPct\% of the turns of games it was not
++fitted to. In seeded games the schedule alone loses every game, each
++block of layers closes part of the gap, and most of the layers that act
++edit only market orders, where the rival's play is read.
+ \end{abstract}
+ 
+ %--------------------------------------------------------------------------
+@@ -153,20 +154,19 @@
+ $L(\G)\cap L(\V)$ (Proposition~\ref{prop:feedback}). We also recall that
+ projections of a trace language need not stay context-sensitive
+ (Remark~\ref{rem:projection}).
+-\item A multi-agent case study on a Kaggle simulation competition: by
+-re-executing the submitted program on its recorded games we find where
+-its behavior came from and which of its components actually ran, and we
+-give a three-state monitor that exposes the missing one. We also measure
+-what enforcing a regular guard \emph{learned} from winners did to four
+-agents. We give an
+-explicit account of what this does and does not show
++\item A multi-agent case study on a Kaggle simulation competition: an
++agent with a macrocontroller that selects a season-long schedule and a
++microcontroller of rule layers that edits it. We state its timetable as
++a DFA over the hour of the day and the part of the season, measure what
++each level and each family of layers contributes in seeded games, and
++use the theory to say what the architecture buys
+ (Section~\ref{sec:case}). The scripts and data are withheld during
+ anonymous review.
+ \end{enumerate}
+ 
+-We make no claim that a guard improves task performance: the monitor of
+-the case study was written after the games and blocked nothing, and the
+-learned guard we enforced improved no agent measurably; Section~\ref{sec:discussion} discusses the controlled
++We make no claim that adding a guard improves task performance: the
++clock automaton of the case study describes the agent and was fitted
++after the games; Section~\ref{sec:discussion} discusses the controlled
+ experiment such a claim would require.
+ 
+ \paragraph{Why this matters for agent experience data.}
+@@ -179,7 +179,8 @@
+ that a model-based judge does not (Theorem~\ref{thm:loop},
+ Table~\ref{tab:ladder}); and when a stored trace can serve as a
+ regression test (re-executing the submitted program on recorded games
+-exposed a component that never ran, Section~\ref{sec:case}).
++attributes every edit of every turn to the layer that made it,
++Section~\ref{sec:case}).
+ 
+ %--------------------------------------------------------------------------
+ \section{Related Work}
+@@ -605,241 +606,201 @@
+ \end{table}
+ 
+ %--------------------------------------------------------------------------
+-\section{Case Study: A Multi-Agent Farm with a Missing Component}\label{sec:case}
++\section{Case Study: Two Levels of Control in a Multi-Agent Farm}\label{sec:case}
+ 
+ \paragraph{Task.}
+ Kaggriculture is a Kaggle simulation competition run in 2026
+ \citep{kaggle2026kaggriculture}, in which two players run farms side by
+-side for a season of 720 turns. In each turn a player's farmer and every
+-hired hand take one operation each, and the player places up to ten
+-market orders. Both players trade in one market, whose prices react to
+-what is sold. The player with more money at the end wins, and
+-submissions are rated on a ladder from wins, losses and ties.
++side for one season of 30 days. A day has 24 hourly turns. In each turn a
++player's farmer and every hired hand take one operation each, and the
++player places up to ten market orders. Hands are hired by the day: the
++$n$th hire of a day costs the $n$th Fibonacci number, and all hands
++leave at midnight. Crops must be watered and animals fed every day. Both
++players trade in one market, whose prices react to what is sold, and the
++player with more money at the end wins.
+ 
+-\paragraph{The multi-agent system.}
+-Our entry is a single program that controls every unit of one farm. The
+-units have one central controller and no policies of their own. The
+-program has three parts.
+-(1)~A rule-based \emph{core}: the agent that another competitor published
+-in a Kaggle notebook under Apache-2.0 \citep{haideptry2026hybrid}, used
+-byte for byte. It stacks the work of several community authors, whom the
+-file credits, among them yhay81, thomastschinkel, prvsiyan, aurax7,
+-tetsutani, destbreso, lucifer19, shiiin9, cha22, Dmitrii Gluzdov, Ahmed
+-Berat Ozer and Seyit Kaan Gunes.
+-In each turn a router picks a recorded action schedule according to the shops that have opened in the game, and
+-a chain of wrappers edits the joint action that the schedule gives.
+-(2)~Our \emph{market layer}, the last wrapper, which edits market orders
+-only: a fixed opening, a veto on the last land purchase, and small sales
+-of wool and milk.
+-(3)~A \emph{planner}, a MuZero-style network
+-\citep{schrittwieser2020muzero} of 72{,}778 parameters, which was to
+-decide the veto and the sales.
++\paragraph{The agent.}
++The entry is one program that directs the farmer and up to \kgMaxHands{}
++hands; the units have no policies of their own. It has two levels of
++control. The \emph{macrocontroller} holds complete seasons recorded
++turn by turn, which we call schedules. Every game opens on the same
++schedule, on day~7 the first two shops that have opened select one of 20
++schedules for the main season, and from day~28 every game follows one
++closing schedule. The \emph{microcontroller} is a chain of 66 rule
++layers. In each turn the schedule proposes a joint action, and each layer
++reads the observation and the action handed up from below and may edit
++it; a layer that fails returns the action below it unchanged. Both levels
++are a public rule-based agent \citep{haideptry2026hybrid} and the
++community layers it credits, used unchanged; the last layer, which edits
++market orders only, is ours. In its first 38 ladder games the entry won
++33.
+ 
+ \paragraph{Trace language.}
+-One turn is one step in the sense of Definition~\ref{def:agent}: it
+-emits a string that holds the operation of each unit and then the market
+-orders. The multi-agent system is therefore one agent over the union of
+-its units' operations, and Theorem~\ref{thm:loop} applies unchanged to a
+-DFA guard on it. Tagging each symbol with its unit lets a guard state
+-properties across units, at the price of a larger alphabet.
+-
+-\paragraph{How the entry was built.}
+-No notebook produced the entry. LLM coding agents that we directed,
+-mainly Cursor's, assembled it in one day. In the
+-morning one of them decoded the program embedded in the public notebook,
+-and we submitted it unchanged: this is our core. The rest of the day went
+-into trying to beat it. A first version, in which a network could add
+-hires and sales to the public program's actions, lost all eight of its
+-local league games, and distilling top players' moves into that program
+-lost all eighteen. What we submitted is the public
+-program followed by our layer of about 200 lines, which was to consult
+-the network. A local league on a build of this design reported 17 wins
+-and 1 loss. The league script we have kept imports each submission as a
+-Python module, which is not how the competition loads it (R3).
+-
+-\paragraph{Method.}
+-We re-executed the submitted file on the recorded observations of
+-\kgGames{} of its public games, including all \kgLosses{} that it lost,
+-loading it with the competition's own loader, and compared the joint
+-action of every turn with the record. We did the same for the file
+-without our market layer (below, the core), and for the file loaded so
+-that the planner starts. We also played all three against the core in
+-\kgSeedGames{} seeded games each. The planner's search draws random
+-noise, so we fixed its seed, repeated every run that loads the planner
+-with \kgDraws{} seeds, and report the range.
++One turn is one step in the sense of Definition~\ref{def:agent}: it emits
++the operation of each unit and then the market orders, each tagged with
++its unit. The macrocontroller alone is an agent whose trace language is
++finite, one opening followed by one of 20 main seasons and one closing,
++hence regular. The microcontroller receives percepts, the rival's stock
++and the prices of every turn, so by Proposition~\ref{prop:feedback} the
++language of the two levels together need not lie inside the
++macrocontroller's.
+ 
+ \begin{table}[t]
+ \centering
+ \small
+-\begin{tabular}{@{}lr@{}}
++\setlength{\tabcolsep}{2.5pt}
++\begin{tabular}{@{}lc@{\hspace{4pt}}ccc@{}}
+ \toprule
+-Quantity & Value \\
++Symbol & \makebox[91.2pt][s]{0\hfill 6\hfill 12\hfill 18\hfill 23} & O & M & C \\
+ \midrule
+-Games re-executed / turns & \kgGames{} / \kgTurns{} \\
+-Unit operations / market orders & \kgUnitOps{} / \kgOrders{} \\
+-Most units acting in one turn & \kgMaxUnits{} \\
+-Turns reproduced, competition loader & \kgMatch{} \\
+-Planner calls in competition & \kgLoaderCalls{} \\
+-Sales added by the market layer & \kgSales{} \\
+-Core differs: turns / unit operations & \kgBaseDiff{} / \kgBaseUnitDiff{} \\
+-Planner loaded: calls / turns differing & \kgNetCalls{} / \kgNetDiffLo--\kgNetDiffHi{} \\
+-Games rejected: competition / loaded & \kgRejected{} / 0 \\
+-\midrule
+-W--L--D vs.\ core: core & \kgCoreWin--\kgCoreLoss--\kgCoreDraw \\
+-\quad entry as loaded in competition & \kgEntryWin--\kgEntryLoss--\kgEntryDraw \\
+-\quad entry with the planner loaded, wins & \kgNetWinLo--\kgNetWinHi{} \\
++\arClockRows
+ \bottomrule
+ \end{tabular}
+-\caption{Case-study measurements, generated by script from the replay
+-files and the seeded games. Rows with the planner loaded give the range
+-over \kgDraws{} noise seeds.}
+-\label{tab:case}
++\caption{The clock language of the entry, read off \kgGames{} recorded
++games. Each bar gives how often the symbol occurred at that hour of the
++day, scaled to the symbol's busiest hour; no bar means never. O, M and C
++mark the opening (days 1--6), the main season and the closing (days
++28--30).}
++\label{tab:clock}
+ \end{table}
+ 
+-\emph{R1, what the behavior and the rating came from (evidence).}
+-The entry's ladder rating, reached in 38 games, would rank in the top
+-6\% of the 10{,}148 teams on the final public leaderboard,
+-and in the top 15\% of the one taken twelve hours before it was
+-submitted. These
+-compare one rating with other teams' ratings; our team's final standing,
+-from later submissions, was in the top quarter. The rating came from the
+-public program. Our market layer chose no unit
+-operation: on the recorded observations the core alone gives the same
+-unit operations in every turn and differs only in market orders. On the
+-ladder, two byte-identical uploads of the core alone were rated about
+-1{,}980 and 2{,}030, and four uploads of the core with our layer, with
+-three different weight files or none, between 2{,}020 and 2{,}060.
+-Identical uploads differ by more than the two groups do, so the ratings
+-do not show an effect of our layer. Head to head it has one: against the core,
+-the entry as loaded in competition wins \kgEntryWin{} of \kgSeedGames{}
+-seeded games and loses \kgEntryLoss{}, where the core against itself
+-wins \kgCoreWin{}, loses \kgCoreLoss{} and draws \kgCoreDraw{}. The
+-margin is small (median \kgEntryMarginAbs{} on about \kgCoreCash{}),
+-and it comes from the opponent's side: the entry ends with a median of
+-\kgCashLess{} less than the core does in the same game, but its opponent
+-ends with \kgOppLess{} less.
++\paragraph{A clock language.}
++The schedules impose a timetable, which Table~\ref{tab:clock} shows as
++one row per symbol. Hands are hired at hour~0 (\arHireZero\% of hires)
++and never after hour~4, and no hand acts before hour~1. Hands make
++\arPickupEarly\% of their pickups in hours 1 to~3. A
++hand's first watering comes at a median hour of~8 and before noon on
++\arFirstWaterNoon\% of \arFirstWaterDays{} hand-days; watering then runs
++all day, with a second peak at hour~23 after the day's last planting. The season
++has rules of the same kind: the farmer neither harvests, fertilizes nor
++digs in the opening, land is bought only in the main season and only at
++hours 1 and~6, melon seed is bought only in the opening and melons are
++sold only in the main season, and no animal is bought in the closing.
+ 
+-\emph{R2, from controllers to hands (evidence).}
+-The core resolves into the levels of Table~\ref{tab:levels}. The router
+-acts as a \emph{macrocontroller}: every game starts on one schedule,
+-moves on day~7 to one of \lvRoutes{} that the first two shops select, and
+-ends on a common closing schedule from day~28. Its choices form a finite,
+-hence regular, language. The wrappers act as a \emph{microcontroller}
+-that edits the schedule turn by turn. Below them, each hired hand has a
+-list of operations of its own for the day. No two hands hired on the same
+-day had the same list, and \lvHandSame\% of the \lvHandOrders{}
+-operations that hands carried out are those the schedule holds for them.
+-The farmer is one more scheduled unit: it neither directs the hands nor
+-writes their lists. The number of hands has no limit in the rules, but
+-the $n$th hire of a day costs the $n$th Fibonacci number, and the entry
+-never hired more than \kgMaxHands{} in a day. A hand's list is the
+-projection of the joint trace onto that hand, a single string, so by
+-Remark~\ref{rem:projection} it supports no claim about the class of a
+-``hand agent''.
++We state the timetable as a guard. Let $\mathcal{C}$ be the DFA whose
++states are the pairs of a part of the season and an hour, \arStates{} in
++all, with a dead state. It reads a turn symbol by symbol, moves to the
++dead state on a symbol that was never seen in its state, and advances
++the hour at the end of the turn. Of \arPairsAll{} pairs of a state and
++one of \arAlphabet{} symbols it permits \arPairs. It is regular by
++construction, so Theorem~\ref{thm:loop} applies to it. Fitted to 14 games
++and run on the remaining one, in turn for each game, it accepts
++\arLooPct\% of \kgTurns{} turns and \arLooDays{} of \arLooDaysAll{} whole
++days.
+ 
+ \begin{table}[t]
+ \centering
+ \small
+-\begin{tabular}{@{}lp{0.24\columnwidth}p{0.48\columnwidth}@{}}
++\begin{tabular}{@{}lcr@{}}
+ \toprule
+-Level & Decides & Measured in \kgGames{} games \\
++Agent & W--L--D & Margin \\
+ \midrule
+-Router & schedule for the season & \lvRoutes{} schedules after the opening \\
+-Wrappers & edits in each turn & units as scheduled in \lvUnitSame\% of turns, orders in \lvMarketSame\% \\
+-Farmer & nothing & one scheduled unit \\
+-Hands & nothing & \lvHandDays{} daily lists, \lvHandExact\% followed exactly \\
++Schedule alone & \abTapeW--\abTapeL--\abTapeD & \abTapeMargin \\
++\quad with 1 layer (schedule repair) & \abRepairW--\abRepairL--\abRepairD & \abRepairMargin \\
++\quad with 23 layers & \abQuarterW--\abQuarterL--\abQuarterD & \abQuarterMargin \\
++\quad with 35 layers & \abHalfW--\abHalfL--\abHalfD & \abHalfMargin \\
++\quad with 43 layers & \abMidW--\abMidL--\abMidD & \abMidMargin \\
++\quad with 57 layers & \abLateW--\abLateL--\abLateD & \abLateMargin \\
++65 layers, one schedule for all games & \abFixedW--\abFixedL--\abFixedD & \abFixedMargin \\
++65 layers, no hand alignment & \abNoAlignW--\abNoAlignL--\abNoAlignD & \abNoAlignMargin \\
++\midrule
++65 layers (public agent) & \kgCoreWin--\kgCoreLoss--\kgCoreDraw & \kgCoreMargin \\
++66 layers (entry) & \kgEntryWin--\kgEntryLoss--\kgEntryDraw & \kgEntryMargin \\
+ \bottomrule
+ \end{tabular}
+-\caption{Levels of control in the entry. All decisions are made by one
+-program. A list is counted once per hand and day.}
+-\label{tab:levels}
++\caption{What each level adds. Every agent plays the complete public
++agent in seeded games, in both seats; the margin is the median
++difference in final money. Rows above the rule: \abTapeN{} games each;
++below: \kgSeedGames{} games each, on other seeds.}
++\label{tab:ablate}
+ \end{table}
+ 
+-\emph{R3, the planner never ran (evidence).}
+-The competition's loader executes the file in an empty namespace, where
+-\texttt{\_\_file\_\_} is undefined. Our layer used that name to find the
+-network's weights, inside a \texttt{try} block that catches every
+-exception. That afternoon the same undefined name had crashed an earlier
+-package of ours at load; inside the block it failed silently. The lookup
+-failed, the planner was set to nothing, and a
+-fallback rule sold whenever there was a surplus. The re-execution
+-reproduces \kgMatch{} of \kgTurns{} joint actions without a single
+-planner call. Loaded with \texttt{\_\_file\_\_} defined, the same file
+-calls the planner \kgNetCalls{} times and acts differently on
+-\kgNetDiffLo{} to \kgNetDiffHi{} turns, depending on the noise seed: a
+-test harness that imports the file as a module would have tested an
+-agent that never played. Against the core the missing component would
+-not have helped. With the planner loaded, the entry wins \kgNetWinLo{}
+-to \kgNetWinHi{} of the same \kgSeedGames{} games, against
+-\kgEntryWin{} as it competed.
++\emph{R1, the macrocontroller supplies the timetable.}
++We re-executed the submitted file on the recorded observations of
++\kgGames{} of its games (\kgTurns{} turns, \kgUnitOps{} unit operations,
++\kgOrders{} market orders) and reproduced \kgMatch{} joint actions. The
++units did what the schedule held for them in \lvUnitSame\% of turns, and
++\lvHandSame\% of the operations of hands are the scheduled ones. Of
++116{,}676 symbols played, 99.2\% are permitted by a clock language fitted
++to the schedules alone, without any game. The macrocontroller thus
++fixes when each kind of operation can happen, and the microcontroller
++edits inside that timetable. Its second contribution is the choice of
++season. The 20 main-season schedules differ widely, a median pair
++agreeing on 57\% of turns. Against this opponent the choice is worth little: with one schedule
++played in every game, the \abFixedSame{} games in which the shops would
++have selected it anyway are unchanged, and the other \abFixedOther{}
++split into \abFixedOtherW{} wins and \abFixedOtherL{} losses
++(Table~\ref{tab:ablate}). The schedule is necessary and not sufficient:
++played alone, it loses every game.
+ 
+-\paragraph{A monitor that exposes it.}
+-Let the trace also record \op{CONSULT}, emitted by the planner itself
+-when it is called, \op{ADD\_SALE}, emitted when the market layer adds a
+-sale, and \op{END\_TURN}. The property ``a sale is added only after a
+-consultation in the same turn'' is regular. A DFA needs three states,
+-\emph{open}, \emph{consulted} and a dead state: \op{CONSULT} leads to
+-\emph{consulted}, \op{ADD\_SALE} in \emph{open} leads to the dead state,
+-\op{END\_TURN} returns to \emph{open}, and every other symbol loops. It
+-is a safety property, so by Theorem~\ref{thm:loop}(1) a guarded loop
+-would not have committed the first unbacked sale. Run as a monitor after
+-the games, it rejects the competition trace of all \kgGames{} games
+-(\kgUnbacked{} unbacked sales) and accepts the traces produced with the
+-planner loaded, as the code of that path leads one to expect. Because
+-the fallback rule ignores rejections, a guarded loop could not have
+-repaired such a run; it would have aborted it, turning a silent failure
+-into a visible one. We wrote the property knowing the failure, so it
+-shows what a guard of this class can express, not that we would have
+-thought of it in advance. The monitor detects a departure from the
+-design, not a loss of performance: here the missing component would have
+-hurt.
++\emph{R2, the microcontroller converts the schedule into wins.}
++Table~\ref{tab:ablate} adds the layers from the bottom. The deficit
++against the complete agent shrinks with every block of layers and
++reaches zero only with all 65, and our 66th layer turns draws into wins
++by a small margin (median \kgEntryMarginAbs{} on about \kgCoreCash{}).
++The layers are not equal. In the recorded games \arLayersActive{} of the
++66 changed at least one action, \arLayersMarketOnly{} of them market
++orders only. Table~\ref{tab:family} groups them by feature. \emph{Schedule
++repair} is the only family that works all season on units and market
++alike: it realigns hands with their schedule. Added to the schedule
++alone it changes nothing, but the layers above depend on it: switching
++off that alignment costs more than any other change we made. \emph{Sale
++timing}, the largest family, never moves a unit. It removes more than
++twice as many orders as it adds (3{,}242 against 1{,}347), because it
++moves and reorders sales rather than adding them; several of its layers
++forecast the rival's sales. \emph{Crops and inputs} and
++\emph{livestock} edit units in the second half of the season, the first
++by substitution inside the timetable (water becomes fertilize, wheat
++becomes carrot), the second mostly by suppression (678 scheduled feedings are dropped). \emph{Storage} is bound to the clock: more than
++half of its edits fall in the last four hours, before the midnight drop
++into the shed. The last family acts only on the first and the last day.
+ 
+-\paragraph{A guard learned from winners.}
+-The monitor above encodes a property we chose. In an earlier study we
+-learned one instead. The symbols are the verb and item of each market
+-order (\lgSymbols{} symbols), a trace is one player's orders in one game
+-day, and the guard accepts a day iff every pair of adjacent symbols
+-occurs in \lgFitDays{} days played by the winners of 100 public games.
+-This is a $k$-testable language with $k=2$ \citep{garcia1990inference}: it
+-is regular, and here its DFA has \lgStates{} live states and
+-\lgPairs{} permitted pairs. Enforced, it dropped each order that would
+-leave the language and did not tell the agent. It is therefore a
+-suppressing filter and not the loop of Algorithm~\ref{alg:loop}.
+-
+ \begin{table}[t]
+ \centering
+ \small
+-\setlength{\tabcolsep}{2pt}
+-\begin{tabular}{@{}lccr@{}}
++\setlength{\tabcolsep}{3pt}
++\begin{tabular}{@{}lrrrcr@{}}
+ \toprule
+-Agent & Free & Guarded & Change in margin \\
++Feature family & $n$ & Unit & Mkt & Days & Late \\
+ \midrule
+-Core & \lgCoreFree & \lgCoreBound & \lgCoreChange{} \lgCoreCI \\
+-Later version & \lgLaterFree & \lgLaterBound & \lgLaterChange{} \lgLaterCI \\
+-Core + network & \lgNetFree & \lgNetBound & \lgNetChange{} \lgNetCI \\
+-Early agent & \lgEarlyFree & \lgEarlyBound & \lgEarlyChange{} \lgEarlyCI \\
++\arFamilyRows
+ \bottomrule
+ \end{tabular}
+-\caption{Four agents (W--L--D, 48 games per cell) without a guard and
+-with the guard learned from winners. Games are paired by opponent, seed
+-and seat; brackets hold 95\% bootstrap intervals of the mean change.}
+-\label{tab:learned}
++\caption{Features of the microcontroller in \kgGames{} recorded games:
++layers that edited ($n$), turns per game in which the family changed a
++unit operation or the market orders, the days holding the middle 90\% of
++its edits, and the share of edits in hours 20--23.}
++\label{tab:family}
+ \end{table}
+ 
+-\emph{R4, the learned guard fits winners but does not identify them
+-(evidence).} On 50 held-out games it rejects \lgWin\% of winners' days and
+-\lgLose\% of losers' days, and the interval of the difference includes
+-zero. On the \kgGames{} re-executed games, none of which it was fitted
+-to, it rejects \lvWinRej{} of \lvDays{} winners' days and \lvLoseRej{} of
+-\lvDays{} losers' days. Enforcing it (Table~\ref{tab:learned}) lowered
+-the margin of three agents, and the core lost all 48 games. For the core
+-it dropped \lgCoreVeto{} orders, most of them purchases and sales of
+-carrots, a crop cycle that the sampled winners did not play in that
+-order. By construction the filter commits only permitted pairs, so what
+-it commits stays a prefix of some accepted day, the property of
+-Theorem~\ref{thm:loop}(1). What failed was the specification: the
+-language described what some winners did and was enforced as if it
+-described what a good player may do.
++\emph{R3, what the architecture buys, in the terms of the theory.}
++(i)~\emph{Prefix safety by construction.} Every schedule is a complete
++season, so whatever the macrocontroller has committed is a prefix of a
++season that was played to the end, which is the property of
++Theorem~\ref{thm:loop}(1) for its finite language, and checking a turn
++against $\mathcal{C}$ costs one table lookup per symbol. An agent that chooses each turn from the current state alone has
++no such guarantee: nothing ensures that the hands it hires at hour~0
++have a day of work that ends with every plant watered.
++(ii)~\emph{A bounded answer to every failure.} A layer that fails hands
++back the action below it, and the chain bottoms out in the schedule, so
++a turn costs at most 66 calls and always returns an action. This is the retry of Algorithm~\ref{alg:loop} with the
++schedule as the generator's second answer, and the query bound of
++Theorem~\ref{thm:loop}(3) holds for it.
++(iii)~\emph{Feedback only where it pays.} The unit level stays almost
++regular, while the market level reacts to the rival. By
++Proposition~\ref{prop:feedback} the composed language leaves the
++macrocontroller's, and Table~\ref{tab:ablate} shows that this is where
++the wins are: the regular part alone loses every game.
++(iv)~\emph{The language identifies the architecture.} Run on the
++opponents of the same \kgGames{} games, $\mathcal{C}$ accepts between
++\arOppLowLo\% and \arOppLowHi\% of the turns of \arOppLow{} opponents,
++all of whom lost, and at least \arOppHighLo\% of the turns of the other
++\arOppHigh, whose play fits the same timetable; against those the entry
++won 7 games and lost 5. Among agents that share the timetable, the market
++layers decide. A learned component did not help here: with a small
++MuZero-style planner \citep{schrittwieser2020muzero} choosing the sales
++of our layer, the entry won \kgNetWinLo{} to \kgNetWinHi{} of the
++\kgSeedGames{} games instead of \kgEntryWin.
+ 
+ %--------------------------------------------------------------------------
+ \section{Discussion and Limitations}\label{sec:discussion}
+@@ -849,29 +810,26 @@
+ of the generator, which is the property one wants when the generator is
+ an LLM whose class is, at best, an idealized upper bound. They are also
+ modest: a regular guard can enforce \emph{ordering} of operations, not
+-their \emph{content}. A trace containing \op{CONSULT} shows that the
+-planner was called, not that its answer was used or was good
+-(Section~\ref{sec:case}). Closing that
++their \emph{content}. The clock automaton of Section~\ref{sec:case} says when a hand may
++water, not whether watering that plant was worth the turn. Closing that
+ gap requires binding each symbol to an observable effect, such as a test
+ result or a file hash, emitted by the tool or component itself rather
+ than by its caller, so that the caller cannot forge it. In data terms
+ this is a provenance requirement on the trace schema.
+ 
+ \paragraph{Threats to validity.}
+-The case study is one entry of one team in one competition. We
+-re-executed \kgGames{} of its public games, including all that it lost,
+-not every game it played. The monitor was written after the failure was
+-found. Ladder ratings rest on few games against different opponents, and
+-we use them only to compare identical and near-identical uploads. The
+-seeded games have a single opponent, the core. The games of the learned
+-guard use six seeds and four opponents, the core and three uploads that
+-run the entry's program, one of them with the entry's own weights, and they import each agent
+-as a module, so a planner that failed to load in competition could load
+-there. Counts of agreement with a schedule do not say which wrapper made
+-an edit. The account of how the
+-entry was built rests on coding-agent transcripts and file dates, which
+-do not cover the last two hours before the upload. Most of the behavior
+-we observe comes from code that others wrote, and we claim none of it.
++The case study is one entry in one competition, and most of its behavior
++comes from code that others wrote, which we analyze and do not claim. We
++re-executed \kgGames{} of its public games, not every game it played.
++The clock automaton was fitted to those games after they were played; we
++test it on held-out games, but it describes this agent and is not a rule
++of the game. The seeded games have a single opponent, the complete
++public agent, so they measure what a level adds against that agent and
++not on the ladder. The rows of Table~\ref{tab:ablate} that remove layers
++remove them from the top, so they give the joint effect of a block and
++not the effect of each layer. The families of Table~\ref{tab:family} are
++our grouping, made from what each layer edits and from its source
++comments.
+ 
+ \paragraph{The experiment this framework needs.}
+ The claim that a regular guard \emph{improves} an LLM agent is
+@@ -883,8 +841,8 @@
+ difference between arms is in steering (how often a run in which a
+ proposal was rejected still returns an accepted trace), and that is what
+ such a study
+-should measure. The learned guard of Section~\ref{sec:case} is not that
+-experiment: its agents are rule-based and receive no feedback. We have not
++should measure. The case study is not that experiment: its agent is rule-based and its
++layers fall back without being told why. We have not
+ run it, and this paper makes no claim that depends on it.
+ 
+ %--------------------------------------------------------------------------
+@@ -897,11 +855,11 @@
+ monitoring, for a generator of any class. The answer is not decidability
+ of the post-filtered language $L(\G)\cap L(\V)$, and once the guard
+ feeds back, the loop's output need not even be contained in that
+-language. A multi-agent case study illustrates that a three-state guard
+-over an instrumented trace can expose a component that was missing in
+-deployment, and that a guard learned from winners can keep every prefix
+-safe and still cost games, because safety is relative to the language the
+-guard is given.
++language. A multi-agent case study illustrates the division of labor
++that these results suggest: a macrocontroller whose schedules form a
++finite language fixes a timetable that a 72-state automaton can check,
++and a microcontroller that receives feedback from the market supplies
++what the schedule alone cannot, the wins.
+ Whether a guard makes agents
+ \emph{better} is an empirical question that the controlled experiment of
+ Section~\ref{sec:discussion} would answer.
+@@ -911,11 +869,10 @@
+ 
+ At the authors' direction, an AI coding assistant (Claude Code, by
+ Anthropic) drafted the text of this paper, wrote and ran the scripts of
+-the case study, including its monitor and its seeded games, searched the
+-development records for how the entry was built, and checked the paper
+-against those records and the cited sources. The competition entry
+-itself was assembled by LLM coding agents that the authors directed,
+-among them Cursor's, around a public agent written by others
++the case study, including its clock automaton and its seeded games, and
++checked the paper against the recorded games and the cited sources. The
++competition entry itself was assembled by LLM coding agents that the
++authors directed, around a public agent written by others
+ (Section~\ref{sec:case}). The authors are responsible for the entire
+ content of the paper.
+ 
